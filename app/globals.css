@@ -1025,10 +1025,11 @@ html,body{width:100%;overflow-x:clip}
 }
 .auth-book{
   position:relative;
-  width:min(100%,460px,calc((100dvh - 44px)*.78054299));
+  width:min(100%,400px,calc((100dvh - 88px)*.72));
   aspect-ratio:345 / 442;
   height:auto;
   margin:0 auto;
+  transform:translateY(-20px);
   transform-style:preserve-3d;
 }
 .auth-book>.auth-cover{
