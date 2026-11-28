@@ -12913,7 +12913,7 @@ button.checkpoint-header-brand {
 @media (min-width: 781px) {
   .auth-page > .auth-wrap {
     display: grid !important;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr) !important;
   }
 
   .auth-page .auth-left {
