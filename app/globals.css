@@ -12972,3 +12972,150 @@ button.checkpoint-header-brand {
     transform: translateX(60px) !important;
   }
 }
+
+/* Tablet login layout: adapt the cover and form to available width and orientation. */
+/* Compact landscape tablets and small laptop windows: keep a balanced two-column layout. */
+@media (min-width: 781px) and (max-width: 1100px) {
+  .auth-page > .auth-wrap {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr) !important;
+    min-height: calc(100dvh - 68px);
+  }
+
+  .auth-page .auth-right {
+    min-width: 0;
+    min-height: calc(100dvh - 68px);
+    padding: 22px clamp(16px, 2.8vw, 30px);
+  }
+
+  .auth-page .auth-left {
+    min-width: 0;
+    min-height: calc(100dvh - 68px) !important;
+    padding: 20px clamp(12px, 2vw, 24px);
+  }
+
+  .auth-page .auth-card {
+    top: 0 !important;
+    left: 0 !important;
+    width: min(100%, 380px);
+    transform: none !important;
+  }
+
+  .auth-page .auth-book {
+    width: min(340px, 32vw, calc((100dvh - 120px) * .68)) !important;
+    height: auto !important;
+    aspect-ratio: 105 / 148 !important;
+    left: 0 !important;
+    transform: none !important;
+  }
+}
+
+/* Tablet portrait: place the login form and a smaller cover in a comfortable vertical stack. */
+@media (min-width: 561px) and (max-width: 780px) and (orientation: portrait) {
+  .auth-page > .auth-wrap {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: auto auto !important;
+    min-height: 0 !important;
+  }
+
+  .auth-page .auth-right {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    min-height: auto !important;
+    padding: 38px 24px 12px;
+  }
+
+  .auth-page .auth-left {
+    display: flex !important;
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    min-height: auto !important;
+    padding: 12px 24px 48px;
+  }
+
+  .auth-page .auth-card {
+    top: 0 !important;
+    left: 0 !important;
+    width: min(100%, 420px);
+    margin: 0 auto;
+    transform: none !important;
+  }
+
+  .auth-page .auth-book {
+    width: min(250px, 38vw, 32dvh) !important;
+    height: auto !important;
+    aspect-ratio: 105 / 148 !important;
+    left: 0 !important;
+    margin: 0 auto;
+    transform: none !important;
+  }
+
+  .auth-page .auth-book > .auth-cover {
+    width: 100% !important;
+    height: 100% !important;
+    aspect-ratio: auto !important;
+  }
+}
+
+/* Narrow tablet landscape: retain both panels side by side and scale them fluidly. */
+@media (min-width: 561px) and (max-width: 780px) and (orientation: landscape) {
+  .auth-page > .auth-wrap {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr) !important;
+    grid-template-rows: minmax(0, 1fr) !important;
+    min-height: max(500px, calc(100dvh - 64px)) !important;
+  }
+
+  .auth-page .auth-right {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    min-width: 0;
+    min-height: max(500px, calc(100dvh - 64px)) !important;
+    padding: 18px 12px;
+  }
+
+  .auth-page .auth-left {
+    display: flex !important;
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    min-width: 0;
+    min-height: max(500px, calc(100dvh - 64px)) !important;
+    padding: 18px 10px;
+  }
+
+  .auth-page .auth-card {
+    top: 0 !important;
+    left: 0 !important;
+    width: min(100%, 330px);
+    transform: none !important;
+  }
+
+  .auth-page .auth-card h2 {
+    font-size: clamp(22px, 3.5vw, 27px);
+  }
+
+  .auth-page .auth-card .sub {
+    margin-bottom: 22px;
+  }
+
+  .auth-page .auth-card .auth-footnote {
+    margin-top: 22px;
+    padding-top: 14px;
+    font-size: 10px;
+  }
+
+  .auth-page .auth-book {
+    width: min(210px, calc(34vw - 10px), calc((100dvh - 90px) * .68)) !important;
+    height: auto !important;
+    aspect-ratio: 105 / 148 !important;
+    left: 0 !important;
+    margin: 0 auto;
+    transform: none !important;
+  }
+
+  .auth-page .auth-book > .auth-cover {
+    width: 100% !important;
+    height: 100% !important;
+    aspect-ratio: auto !important;
+  }
+}
