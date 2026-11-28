@@ -12953,3 +12953,15 @@ button.checkpoint-header-brand {
   visibility: visible !important;
   opacity: 1 !important;
 }
+
+/* Move the login form and diary cover toward the center on desktop. */
+@media (min-width: 781px) {
+  .auth-page .auth-card {
+    position: relative;
+    left: 50px;
+  }
+
+  .auth-page .auth-book {
+    left: -50px;
+  }
+}
