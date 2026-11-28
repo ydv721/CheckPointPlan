@@ -6920,7 +6920,7 @@ body:has(.sketch-workspace) .app-sidebar-panel::-webkit-scrollbar-thumb:hover {
 @media (min-width: 781px) {
   .auth-book {
     width: min(
-      450px,
+      400px,
       calc((100vw - 40px) / 2),
       calc((141.9dvh - 136px) / 2),
       100%
@@ -13117,48 +13117,5 @@ button.checkpoint-header-brand {
     width: 100% !important;
     height: 100% !important;
     aspect-ratio: auto !important;
-  }
-}
-
-/* Keep the login cover fully visible while the browser window is resized. */
-/* On narrower desktop windows, center the cover inside its available column and scale it to fit. */
-@media (min-width: 781px) and (max-width: 1450px) {
-  .auth-page .auth-left {
-    overflow: hidden;
-    padding: 34px min(6vw, 75px);
-  }
-
-  .auth-page .auth-book {
-    width: min(450px, 32vw, calc(70.95dvh - 96.5px)) !important;
-    height: auto !important;
-    max-width: 100% !important;
-    aspect-ratio: 105 / 148 !important;
-    left: 0 !important;
-    margin: 0 auto !important;
-    transform: none !important;
-  }
-
-  .auth-page .auth-book > .auth-cover,
-  .auth-page .auth-book > img {
-    width: 100% !important;
-    height: 100% !important;
-    aspect-ratio: auto !important;
-    object-fit: contain !important;
-  }
-}
-
-/* Also prevent vertical clipping on short desktop windows, even on wide monitors. */
-@media (min-width: 781px) and (max-height: 880px) {
-  .auth-page .auth-left {
-    padding-top: 20px;
-    padding-bottom: 20px;
-  }
-
-  .auth-page .auth-book {
-    width: min(450px, 32vw, calc(70.95dvh - 96.5px)) !important;
-    height: auto !important;
-    left: 0 !important;
-    margin: 0 auto !important;
-    transform: none !important;
   }
 }
