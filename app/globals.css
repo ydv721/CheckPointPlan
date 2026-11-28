@@ -12965,3 +12965,10 @@ button.checkpoint-header-brand {
     left: -50px;
   }
 }
+
+/* Additional desktop login-form adjustment: move the form left without changing the diary cover. */
+@media (min-width: 781px) {
+  .auth-page .auth-card {
+    transform: translateX(-50px) !important;
+  }
+}
