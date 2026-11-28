@@ -12958,7 +12958,7 @@ button.checkpoint-header-brand {
 @media (min-width: 781px) {
   .auth-page .auth-card {
     position: relative;
-    left: 10px;
+    left: -10px;
   }
 
   .auth-page .auth-book {
