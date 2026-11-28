@@ -12898,3 +12898,48 @@ button.checkpoint-header-brand {
     letter-spacing:.10em;
   }
 }
+
+/* Force the login cover panel and image to remain visible. */
+@media (min-width: 781px) {
+  .auth-page > .auth-wrap {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  }
+
+  .auth-page .auth-left {
+    display: flex !important;
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    min-width: 0 !important;
+    min-height: calc(100dvh - 68px) !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    background: #eef2f8 !important;
+  }
+
+  .auth-page .auth-right {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+  }
+}
+
+.auth-page .auth-left {
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+.auth-page .auth-book {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+.auth-page .auth-book > img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  object-position: center !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
