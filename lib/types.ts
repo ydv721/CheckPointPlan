@@ -1,4 +1,5 @@
 export type ThemeName = "white" | "pink" | "blue" | "black" | "custom";
+export type NotebookType = "planner" | "study-notes" | "diary" | "checklist" | "free-notes";
 export type TodoStatus = "todo" | "doing" | "done";
 export type Todo = { id: string; title: string; checked: boolean; status?: TodoStatus };
 export type Timetable = Record<string, string>;
