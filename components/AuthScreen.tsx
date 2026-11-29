@@ -6,6 +6,23 @@ import { Sparkles } from "lucide-react";
 import SiteHeader from "@/components/SiteHeader";
 import { supabase } from "@/lib/supabase";
 
+function AuthBookCover() {
+  return (
+    <img
+      src="/checkpoint-study-planner-cover.avif"
+      alt="CHECKPOINT STUDY PLANNER 표지"
+      draggable={false}
+      style={{
+        display: "block",
+        width: "100%",
+        height: "100%",
+        objectFit: "contain",
+        objectPosition: "center",
+      }}
+    />
+  );
+}
+
 export default function AuthScreen({ onUser }: { onUser: (u: User) => void }) {
   const [mode,setMode]=useState<"login"|"signup">("login");
   const [email,setEmail]=useState("");
