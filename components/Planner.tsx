@@ -15,6 +15,7 @@ import {
   Sparkles, Trash2, X, Search, CircleHelp
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { createId, getLocalDateString, shiftLocalDate } from "@/lib/utils";
 import { defaultCover, emptyEntry, themes, type Cover, type CoverItem, type CoverPattern, type Entry, type FocusItem, type MonthEntry, type ThemeName, type Todo, type TodoStatus } from "@/lib/types";
 
 const HOURS = [...Array.from({ length: 18 }, (_, i) => i + 6), 0, 1, 2, 3, 4, 5];
@@ -49,11 +50,6 @@ const EMOJI_SEARCH_TERMS: Record<string, string> = {
   "🎀":"리본 ribbon", "💌":"편지 love letter", "📖":"책 book", "📚":"책 책장 books", "🎧":"헤드폰 음악 music", "🎮":"게임 game", "📷":"카메라 camera", "🚗":"자동차 차 car", "✈️":"비행기 여행 airplane", "⚽":"축구 football soccer", "🏀":"농구 basketball", "🎨":"그림 미술 art", "🎵":"음표 음악 music", "🪄":"마법 magic"
 };
 
-const today = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-};
-const uid = () => globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 const NOTEBOOK_LABELS:Record<NotebookType,string>={planner:"플래너","study-notes":"필기 다이어리",diary:"그림일기",checklist:"체크리스트","free-notes":"프리 노트"};
 const DEFAULT_NOTEBOOK_THEME:ThemeName="blue";
 const DEFAULT_NOTEBOOK_CUSTOM_COLOR="#8b9ec4";
@@ -101,7 +97,7 @@ const isCoverBrandSlogan = (item: CoverItem) =>
 function parseFocusItems(raw: unknown): FocusItem[] {
   const makeBlankRows = (items: FocusItem[]) => {
     const rows = items.slice(0, 30);
-    while (rows.length < 5) rows.push({ id: uid(), text: "", checked: false });
+    while (rows.length < 5) rows.push({ id: createId(), text: "", checked: false });
     return rows;
   };
   if (typeof raw !== "string" || !raw.trim()) return makeBlankRows([]);
@@ -109,18 +105,18 @@ function parseFocusItems(raw: unknown): FocusItem[] {
     const parsed: unknown = JSON.parse(raw);
     if (Array.isArray(parsed)) {
       const rows = parsed.flatMap((item, index): FocusItem[] => {
-        if (typeof item === "string") return [{ id: uid(), text: item, checked: false }];
+        if (typeof item === "string") return [{ id: createId(), text: item, checked: false }];
         if (!item || typeof item !== "object") return [];
         const value = item as Partial<FocusItem>;
         if (typeof value.text !== "string") return [];
-        return [{ id: typeof value.id === "string" && value.id ? value.id : `focus-${index + 1}-${uid()}`, text: value.text, checked: value.checked === true }];
+        return [{ id: typeof value.id === "string" && value.id ? value.id : `focus-${index + 1}-${createId()}`, text: value.text, checked: value.checked === true }];
       });
       return makeBlankRows(rows);
     }
   } catch {
     // Older planner entries contain plain text rather than a JSON list.
   }
-  const legacyRows = raw.split(/\r?\n/).filter(line => line.trim()).map(text => ({ id: uid(), text, checked: false }));
+  const legacyRows = raw.split(/\r?\n/).filter(line => line.trim()).map(text => ({ id: createId(), text, checked: false }));
   return makeBlankRows(legacyRows);
 }
 
@@ -319,7 +315,7 @@ function CoverPage({cover,setCover,theme,handleUpload,photoUrls}: {
   }
 
   function addSticker(s:string) {
-    const item:CoverItem={id:uid(),kind:"sticker",value:s,x:50,y:50,size:60,rotation:0};
+    const item:CoverItem={id:createId(),kind:"sticker",value:s,x:50,y:50,size:60,rotation:0};
     setCover(c=>({...c,items:[...c.items,item]}));
     setSelectedItemId(item.id);
   }
@@ -339,7 +335,7 @@ function CoverPage({cover,setCover,theme,handleUpload,photoUrls}: {
       ?recentEmojis
       :activeEmojiCategory?.items??[];
   function addText() {
-    const item:CoverItem={id:uid(),kind:"text",value:"새 텍스트",x:50,y:58,size:16,rotation:0,width:76,height:20};
+    const item:CoverItem={id:createId(),kind:"text",value:"새 텍스트",x:50,y:58,size:16,rotation:0,width:76,height:20};
     setCover(c=>({...c,items:[...c.items,item]}));
     setSelectedItemId(item.id);
   }
@@ -564,7 +560,7 @@ export default function Planner() {
   const authenticatedUser=useRef<User|null>(null);
   const [view,setView]=useState<"planner"|"cover">("planner");
   const [plannerPage,setPlannerPage]=useState<"day"|"month">("day");
-  const [monthCursor,setMonthCursor]=useState(()=>today().slice(0,7));
+  const [monthCursor,setMonthCursor]=useState(()=>getLocalDateString().slice(0,7));
   const [monthStickerDate,setMonthStickerDate]=useState<string|null>(null);
   const monthStickerPickerRef=useRef<HTMLDivElement>(null);
   const monthStickerTriggerRef=useRef<HTMLButtonElement>(null);
@@ -573,8 +569,8 @@ export default function Planner() {
   const [monthStickerCategory,setMonthStickerCategory]=useState("smileys");
   const [monthStickerSearch,setMonthStickerSearch]=useState("");
   const [monthRecentEmojis,setMonthRecentEmojis]=useState<string[]>([]);
-  const [date,setDate]=useState(today());
-  const [entry,setEntry]=useState<Entry>(()=>emptyEntry(today()));
+  const [date,setDate]=useState(getLocalDateString());
+  const [entry,setEntry]=useState<Entry>(()=>emptyEntry(getLocalDateString()));
   const [theme,setTheme]=useState<ThemeName>("blue");
   const [customColor,setCustomColor]=useState("#8b9ec4");
   const [libraryDarkMode,setLibraryDarkMode]=useState(false);
@@ -641,7 +637,7 @@ export default function Planner() {
     return category.items;
   },[monthStickerCategory,monthStickerSearch,monthRecentEmojis]);
   const monthTitle=`${monthCursor.slice(0,4)}. ${monthCursor.slice(5,7)}`;
-  const todayKey=today();
+  const todayKey=getLocalDateString();
 
   useEffect(()=>{
     if(!monthStickerDate)return;
@@ -1034,13 +1030,13 @@ export default function Planner() {
     if(!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type)){setAlert("PNG, JPG, WEBP, GIF 형식의 이미지만 업로드할 수 있습니다.");return;}
     if(file.size>5*1024*1024){setAlert("이미지는 5MB 이하만 업로드할 수 있습니다.");return;}
     const ext=({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif"} as Record<string,string>)[file.type];
-    const path=`${user.id}/${uid()}.${ext}`;
+    const path=`${user.id}/${createId()}.${ext}`;
     const {error}=await client.storage.from("checkpoint-covers").upload(path,file,{contentType:file.type,upsert:false});
     if(error){setAlert(`이미지 업로드에 실패했습니다: ${error.message}`);return;}
     const signed=await client.storage.from("checkpoint-covers").createSignedUrl(path,60*60);
     if(signed.data)setPhotoUrls(old=>({...old,[path]:signed.data.signedUrl}));
     if(asBackground)setCover(c=>({...c,backgroundImage:path,backgroundPositionX:50,backgroundPositionY:50}));
-    else setCover(c=>({...c,items:[...c.items,{id:uid(),kind:"photo",value:path,x:50,y:52,size:96,rotation:0}]}));
+    else setCover(c=>({...c,items:[...c.items,{id:createId(),kind:"photo",value:path,x:50,y:52,size:96,rotation:0}]}));
   }
 
   async function signOut() {
@@ -1138,12 +1134,9 @@ export default function Planner() {
     setMonthCursor(nextDate.slice(0,7));
   }
   function shiftDate(offset:number) {
-    const [year,month,day]=date.split("-").map(Number);
-    const next=new Date(year,month-1,day+offset);
-    const nextDate=`${next.getFullYear()}-${String(next.getMonth()+1).padStart(2,"0")}-${String(next.getDate()).padStart(2,"0")}`;
-    void navigateDate(nextDate);
+    void navigateDate(shiftLocalDate(date, offset));
   }
-  function openMonthDay(dayKey:string) {
+    function openMonthDay(dayKey:string) {
     void saveNow(entry);
     setDate(dayKey);
     setMonthCursor(dayKey.slice(0,7));
@@ -1229,7 +1222,7 @@ export default function Planner() {
       setActiveNotebookId(data.id);
       setView("planner");
       setPlannerPage("day");
-      setDate(today());
+      setDate(getLocalDateString());
     }else if(type==="free-notes"||type==="diary"){
       setView("planner");
       setActiveNotebookId(null);
@@ -1353,7 +1346,7 @@ export default function Planner() {
     setActiveNotebookId(notebook.id);
     setView("planner");
     setPlannerPage("day");
-    setDate(today());
+    setDate(getLocalDateString());
   }
 
   if(checking)return <div className="boot-screen"><AppIcon/><h1>CHECKPOINT</h1><p>CHECKPOINT를 불러오는 중입니다...</p></div>;
