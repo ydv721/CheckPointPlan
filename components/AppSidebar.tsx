@@ -349,37 +349,20 @@ export default function AppSidebar({
                 title={pinned ? "고정 해제" : "사이드바 고정"}
                 onClick={togglePinned}
               >
-                {pinned ? (
-                  <svg
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <rect x="3.5" y="4.5" width="17" height="15" rx="3" />
-                    <path d="M8.5 7v10" />
-                  </svg>
-                ) : (
-                  <svg
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="m4.5 8 4 4-4 4" />
-                    <path d="M11 7h9M11 12h9M11 17h9" />
-                  </svg>
-                )}
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d={pinned ? "m4.5 8 4 4-4 4" : "m8 8-4 4 4 4"} />
+                  <path d="M11 7h9M11 12h9M11 17h9" />
+                </svg>
               </button>
               <button
                 ref={closeRef}
