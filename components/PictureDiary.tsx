@@ -276,7 +276,7 @@ export default function PictureDiary({
   onSignOut,
   onDeleteAccount
 }: Props) {
-  const [date, setDate] = useState(localToday);
+  const [date, setDate] = useState(getLocalDateString);
   const [entry, setEntry] = useState<DiaryEntry>(() => emptyEntry(notebookId, userId, getLocalDateString()));
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
