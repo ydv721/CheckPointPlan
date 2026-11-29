@@ -107,23 +107,6 @@ function AppIcon() {
   return <span className="brand-icon"><Check size={18} strokeWidth={3}/></span>;
 }
 
-function AuthBookCover() {
-  return (
-    <img
-      src="/checkpoint-study-planner-cover.avif"
-      alt="CHECKPOINT STUDY PLANNER 표지"
-      draggable={false}
-      style={{
-        display: "block",
-        width: "100%",
-        height: "100%",
-        objectFit: "contain",
-        objectPosition: "center",
-      }}
-    />
-  );
-}
-
 export default function Planner() {
   const [user,setUser]=useState<User|null>(null);
   const [checking,setChecking]=useState(true);
