@@ -3437,6 +3437,10 @@ html,body{width:100%;overflow-x:clip}
   opacity: .72;
 }
 
+.delete-account-modal > p > strong {
+  font-weight: 900 !important;
+}
+
 .delete-confirm-label {
   display: flex;
   flex-direction: column;
