@@ -1,0 +1,20 @@
+const makeEmojiItems = (value: string) => value.split(" ");
+export const EMOJI_CATEGORIES: { id: string; label: string; icon: string; items: string[] }[] = [
+  { id: "smileys", label: "웃는 얼굴 및 감정", icon: "😀", items: makeEmojiItems("😀 😃 😄 😁 😆 😅 😂 🤣 🥲 ☺️ 😊 😇 🙂 🙃 😉 😌 😍 🥰 😘 😗 😙 😚 😋 😛 😜 🤪 😝 🤑 🤗 🤭 🫢 🫣 🤫 🤔 🫡 🤐 🤨 😐 😑 😶 🫥 😏 😒 🙄 😬 🤥 😴 🥱 😪 🥴 🤤 😷 🤒 🤕 🤢 🤮 🥵 🥶 🥳 🥸 😎 🤓 🧐 😕 🫤 😟 🙁 ☹️ 😮 😯 😲 😳 🥺 😦 😧 😨 😰 😥 😢 😭 😱 😖 😣 😞 😓 😩 😫 😤 😡 😠 🤬 🥹 🫠 🫨") },
+  { id: "people", label: "사람 및 신체", icon: "👋", items: makeEmojiItems("👋 🤚 🖐️ ✋ 🖖 🫱 🫲 🫳 🫴 👌 🤌 🤏 ✌️ 🤞 🫰 🤟 🤘 🤙 👈 👉 👆 👇 ☝️ 👍 👎 ✊ 👊 🤛 🤜 👏 🙌 🫶 🤝 🙏 ✍️ 💅 🤳 💪 🦾 🦿 🦵 🦶 👂 👃 🧠 👀 👁️ 👄 🫦 👶 🧒 👦 👧 🧑 👨 👩 🧓 👴 👵 🙋 🙆 🙅 💁 🙇 🧏 💃 🕺 🧍 🧎 🧘 🛌") },
+  { id: "animals", label: "동물 및 자연", icon: "🐻", items: makeEmojiItems("🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐻‍❄️ 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🙈 🙉 🙊 🐔 🐧 🐦 🐤 🐣 🦆 🦉 🦄 🐝 🦋 🐌 🐞 🐢 🐍 🦎 🐙 🦑 🦀 🐠 🐟 🐬 🐳 🦈 🐊 🦖 🦕 🐘 🦒 🦓 🦍 🦧 🐪 🐫 🦙 🐐 🐑 🐎 🐖 🐄 🐕 🐈 🐓 🦃 🦚 🦜 🦢 🪿 🦩 🦔 🐿️ 🦦 🦥 🦨 🦡 🦫 🦝 🦛 🦏 🐇 🐁 🐀 🦇 🐺 🦌 🦬 🦣 🌵 🎄 🌲 🌳 🌴 🪴 🌱 🌿 ☘️ 🍀 🍁 🍂 🍃 🌷 🌸 🌹 🌺 🌻 🌼 🌾 💐 🪷 🪻 🌞 🌝 🌛 🌜 🌙 ⭐ 🌟 ☀️ 🌤️ ⛅ 🌈 ☁️ ⛈️ 🌧️ ❄️ ☃️ 🌊 🔥") },
+  { id: "food", label: "음식 및 음료", icon: "🍕", items: makeEmojiItems("🍏 🍎 🍐 🍊 🍋 🍌 🍉 🍇 🍓 🫐 🍈 🍒 🍑 🥭 🍍 🥥 🥝 🍅 🫒 🥑 🍆 🥔 🥕 🌽 🌶️ 🫑 🥒 🥬 🥦 🧄 🧅 🍄 🥜 🌰 🍞 🥐 🥖 🫓 🥨 🥯 🥞 🧇 🧀 🍖 🍗 🥩 🥓 🍔 🍟 🍕 🌭 🥪 🌮 🌯 🫔 🥙 🧆 🍝 🍜 🍲 🍛 🍣 🍱 🥟 🍤 🍙 🍚 🍘 🍥 🥠 🥮 🍢 🍡 🍧 🍨 🍦 🥧 🧁 🍰 🎂 🍮 🍭 🍬 🍫 🍿 🍩 🍪 🥛 🧋 ☕ 🍵 🧃 🥤 🧊 🍶 🍺 🥂 🍷") },
+  { id: "travel", label: "여행 및 장소", icon: "🚗", items: makeEmojiItems("🚗 🚕 🚙 🚌 🚎 🏎️ 🚓 🚑 🚒 🚐 🛻 🚚 🚛 🚜 🛵 🏍️ 🚲 🛴 🛹 🛼 🚂 🚆 🚄 🚅 🚇 🚊 🚉 ✈️ 🛫 🛬 🛩️ 🚁 🚀 🛸 ⛵ 🚤 🛥️ 🛳️ 🚢 🗺️ 🗽 🗼 🏰 🏯 🏝️ 🏖️ 🏜️ 🏕️ ⛺ 🏠 🏡 🏘️ 🏢 🏙️ 🌃 🌉 🌌 🌠 🌋 ⛰️ 🏔️ 🗻 🏞️ 🌅 🌄 ⛲ ⛪ 🕌 🛕 🕍 🏛️ 🏟️ 🏗️ 🧭 🧳 🛎️") },
+  { id: "activities", label: "활동 및 취미", icon: "⚽", items: makeEmojiItems("⚽ 🏀 🏈 ⚾ 🥎 🎾 🏐 🏉 🥏 🎱 🪀 🏓 🏸 🏒 🏑 🥍 🏏 🪃 🥅 ⛳ 🪁 🏹 🎣 🤿 🥊 🥋 🎽 🛹 🛼 ⛸️ 🥌 🎿 ⛷️ 🏂 🪂 🏋️ 🤼 🤸 ⛹️ 🤺 🏇 🧘 🏄 🏊 🚣 🧗 🚴 🚵 🏆 🥇 🥈 🥉 🏅 🎖️ 🎗️ 🎫 🎟️ 🎪 🎭 🎨 🎬 🎤 🎧 🎼 🎹 🥁 🎷 🎺 🎸 🪕 🎻 🎲 ♟️ 🎯 🎳 🎮 🕹️ 🎰 🧩 🪅 🎉 🎊 🎈 🎁 🪄 🪩") },
+  { id: "objects", label: "사물 및 문구", icon: "💡", items: makeEmojiItems("💡 🔦 🕯️ 🪔 🧯 🛢️ 💸 💵 💴 💶 💷 💰 💳 💎 ⚖️ 🔧 🔨 ⚒️ 🛠️ ⛏️ 🪚 🔩 ⚙️ 🧰 🧲 🔬 🔭 🧪 🧫 🧬 💊 💉 🩹 🩺 🧻 🚽 🚿 🛁 🧼 🪥 🧴 🛒 🎁 🎈 🎀 🪄 🪅 🎊 🎉 🪩 🧸 🪆 🪡 🧵 🧶 📌 📍 📎 🖇️ 📏 📐 ✂️ 🖊️ 🖋️ ✒️ 📝 📚 📖 📓 📔 📒 📕 📗 📘 📙 📦 📫 📮 📧 ✉️ 💌 🗓️ 📅 📆 🗂️ 📂 📁 💻 🖥️ ⌨️ 🖱️ 🖨️ 📱 📷 📸 🎥 📺 📻 🔋 🔌 ⏰ ⌚ 🕰️ 🪞 🛏️ 🪑 🛋️ 🚪 🪟") },
+  { id: "symbols", label: "기호", icon: "❤️", items: makeEmojiItems("❤️ 🩷 🧡 💛 💚 💙 🩵 💜 🖤 🤍 🤎 💔 ❤️‍🔥 ❤️‍🩹 💕 💞 💓 💗 💖 💘 💝 💟 ❣️ 💢 💥 💫 💦 💨 💤 💬 🗯️ 💭 ♨️ 💯 🔥 ✨ ⭐ 🌟 ⚡ ☀️ 🌙 ☁️ 🌈 ☔ ❄️ ☃️ ⚠️ 🚫 ⛔ ✅ ❌ ❎ ➕ ➖ ➗ ✖️ ♾️ 💠 🔰 🔱 ♻️ 🔆 🔅 🔔 🔕 🔒 🔓 🔑 🗝️ ♠️ ♥️ ♦️ ♣️ 🃏 🎴 🀄 🔴 🟠 🟡 🟢 🔵 🟣 ⚫ ⚪ 🟤 🟥 🟧 🟨 🟩 🟦 🟪 ⬛ ⬜ ◼️ ◻️ 🔶 🔷 🔸 🔹") },
+  { id: "flags", label: "깃발", icon: "🏳️", items: makeEmojiItems("🏁 🚩 🎌 🏴 🏳️ 🏳️‍🌈 🏳️‍⚧️ 🏴‍☠️ 🇰🇷 🇯🇵 🇺🇸 🇬🇧 🇫🇷 🇩🇪 🇮🇹 🇪🇸 🇨🇦 🇦🇺 🇳🇿 🇨🇳 🇹🇼 🇭🇰 🇸🇬 🇹🇭 🇻🇳 🇵🇭 🇮🇩 🇲🇾 🇮🇳 🇧🇷 🇲🇽 🇦🇷 🇨🇭 🇳🇱 🇸🇪 🇳🇴 🇩🇰 🇫🇮 🇺🇦 🇺🇳") }
+];
+export const EMOJI_SEARCH_TERMS: Record<string, string> = {
+  "😀":"웃음 웃는 얼굴 smile happy", "😂":"폭소 웃음 눈물 joy laugh", "🤣":"웃음 배꼽 laugh", "🥹":"감동 눈물 감정 touched", "🥰":"사랑 하트 love", "😍":"하트 눈 사랑 love", "😘":"키스 kiss", "🥺":"부탁 귀여움 눈물 please", "😎":"선글라스 멋짐 cool", "🤔":"생각 고민 think", "😭":"울음 눈물 cry", "😴":"잠 졸림 sleep", "🥳":"파티 축하 party", "🫠":"녹는 얼굴 melting",
+  "👋":"손 인사 안녕 hello wave", "👍":"엄지 좋아요 good", "👎":"싫어요 엄지 bad", "👏":"박수 clap", "🙏":"기도 감사 부탁 thanks", "🫶":"하트 손 사랑 heart", "💪":"근육 힘 강함 strong", "💅":"네일 손톱 nail",
+  "🐶":"강아지 개 dog puppy", "🐱":"고양이 cat 야옹", "🐰":"토끼 rabbit bunny", "🐻":"곰 bear", "🐼":"판다 panda", "🦊":"여우 fox", "🐸":"개구리 frog", "🐣":"병아리 chick", "🦋":"나비 butterfly", "🐝":"벌 bee", "🐾":"발자국 paw",
+  "🌸":"벚꽃 꽃 cherry blossom", "🌷":"튤립 꽃 tulip", "🌹":"장미 꽃 rose", "🌻":"해바라기 꽃 sunflower", "🌼":"데이지 꽃 daisy", "🍀":"네잎클로버 행운 clover lucky", "🌈":"무지개 rainbow", "⭐":"별 star", "✨":"반짝 반짝임 sparkle", "☁️":"구름 cloud", "🌙":"달 moon", "☀️":"해 태양 sun",
+  "🍓":"딸기 strawberry", "🍒":"체리 cherry", "🍑":"복숭아 peach", "🍉":"수박 watermelon", "🍰":"케이크 cake", "🧁":"컵케이크 cupcake", "🍡":"경단 당고 dango", "🍩":"도넛 donut", "🍪":"쿠키 cookie", "🍕":"피자 pizza", "🍔":"햄버거 burger", "☕":"커피 coffee", "🧋":"버블티 bubble tea",
+  "🎀":"리본 ribbon", "💌":"편지 love letter", "📖":"책 book", "📚":"책 책장 books", "🎧":"헤드폰 음악 music", "🎮":"게임 game", "📷":"카메라 camera", "🚗":"자동차 차 car", "✈️":"비행기 여행 airplane", "⚽":"축구 football soccer", "🏀":"농구 basketball", "🎨":"그림 미술 art", "🎵":"음표 음악 music", "🪄":"마법 magic"
+};
