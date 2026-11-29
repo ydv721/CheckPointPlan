@@ -1,7 +1,7 @@
 "use client";
 
 import { createId } from "@/lib/utils";
-import { DEFAULT_CODE_LANGUAGE, createMarkdownCodeBlockHtml, highlightCodeBlocks, htmlToMarkdown, markdownToHtml } from "@/lib/markdown";
+import { DEFAULT_CODE_LANGUAGE, createMarkdownCodeBlockHtml, highlightCodeBlocks, htmlToMarkdown, markdownToHtml, normalizeCodeLanguage, normalizeMarkdownColor, safeMarkdownHref } from "@/lib/markdown";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type TouchEvent as ReactTouchEvent, type WheelEvent as ReactWheelEvent } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -1948,13 +1948,12 @@ export default function MarkdownDiary({
   async function downloadPdf() {
     if (!activeNote || !leftEditorRef.current || loading || pdfExporting) return;
 
-    const pageCount = getCurrentPages().length;
-    setPdfExporting(true);
+        setPdfExporting(true);
     setExportFeedback("pdf 생성 중...");
 
     try {
       await loadJsPdf();
-      const { canvas, pageCount: renderedPageCount, outputScale } = await renderFullNotebookCanvas();
+      const { canvas } = await renderFullNotebookCanvas();
       const JsPDF = window.jspdf?.jsPDF;
       if (!JsPDF) throw new Error("PDF 변환 도구를 사용할 수 없습니다.");
 
