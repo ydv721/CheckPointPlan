@@ -12181,16 +12181,13 @@ button.checkpoint-header-brand {
     --checkpoint-spread-width:min(
       var(--checkpoint-spread-max-width),
       calc(100vw - 64px),
-      calc(141.9dvh - 176px)
+      calc(141.9dvh - 140px)
     );
   }
 
-  .app-shell.planner-view > .main-area > .workspace-shell > .workspace-canvas {
-    padding:20px 24px 0 !important;
-  }
-
+  .app-shell.planner-view > .main-area > .workspace-shell > .workspace-canvas,
   .app-shell.cover-view > .main-area > .workspace-shell > .workspace-canvas {
-    padding:56px 24px 0 !important;
+    padding:20px 24px 0 !important;
   }
 
   .app-shell.planner-view > .main-area.markdown-diary-main > .workspace-shell > .markdown-diary-canvas,
