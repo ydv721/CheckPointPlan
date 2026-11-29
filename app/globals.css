@@ -13138,6 +13138,8 @@ button.checkpoint-header-brand {
   overflow-y:auto;
   overscroll-behavior:contain;
   scroll-snap-type:y mandatory;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 20%,#000 80%,transparent 100%);
+  mask-image:linear-gradient(to bottom,transparent 0%,#000 20%,#000 80%,transparent 100%);
   scrollbar-width:none;
   -webkit-overflow-scrolling:touch;
   touch-action:pan-y;
@@ -13180,7 +13182,6 @@ button.checkpoint-header-brand {
   font-variant-numeric:tabular-nums;
   cursor:pointer;
   scroll-snap-align:center;
-  scroll-snap-stop:always;
 }
 
 .diary-time-scroll-option.is-selected {
