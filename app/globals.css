@@ -11960,10 +11960,15 @@ body:has(.sketch-workspace) .app-sidebar-panel::-webkit-scrollbar-thumb:hover {
 }
 
 /* Hover-open and pinned sidebars stay above the page without blocking the rest of it. */
-.app-sidebar-backdrop.is-hover-open,
-.app-sidebar-backdrop.is-pinned {
+.app-sidebar-backdrop.is-hover-open {
   background:transparent;
   pointer-events:none;
+  animation:none;
+}
+
+.app-sidebar-backdrop.is-pinned {
+  background:transparent;
+  pointer-events:auto;
   animation:none;
 }
 
