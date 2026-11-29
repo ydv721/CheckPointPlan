@@ -283,6 +283,7 @@ export default function PictureDiary({
   const [choiceOpen, setChoiceOpen] = useState(false);
   const [sketchOpen, setSketchOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [drawingHover, setDrawingHover] = useState<{ x: number; y: number } | null>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
   const datePickerRef = useRef<HTMLInputElement>(null);
   const entryRef = useRef(entry);
@@ -295,6 +296,10 @@ export default function PictureDiary({
   useEffect(() => {
     entryRef.current = entry;
   }, [entry]);
+
+  useEffect(() => {
+    setDrawingHover(null);
+  }, [date, drawingUrl]);
 
   useEffect(() => {
     let active = true;
@@ -435,7 +440,31 @@ export default function PictureDiary({
     });
   }
 
+  function updateDrawingHover(event: ReactPointerEvent<HTMLButtonElement>) {
+    if (!drawingUrl || event.pointerType !== "mouse" || drawingPanRef.current) {
+      setDrawingHover(null);
+      return;
+    }
+
+    const rect = event.currentTarget.getBoundingClientRect();
+    const pointerX = event.clientX - rect.left;
+    const pointerY = event.clientY - rect.top;
+    const hintWidth = 100;
+    const hintHeight = 36;
+    const offset = 14;
+
+    const x = pointerX + hintWidth + offset <= rect.width
+      ? pointerX + offset
+      : Math.max(8, pointerX - hintWidth - offset);
+    const y = pointerY + hintHeight + offset <= rect.height
+      ? pointerY + offset
+      : Math.max(8, pointerY - hintHeight - offset);
+
+    setDrawingHover({ x, y });
+  }
+
   function startDrawingPan(event: ReactPointerEvent<HTMLImageElement>) {
+    setDrawingHover(null);
     suppressDrawingClickRef.current = false;
     if (event.button !== 0) return;
 
@@ -660,8 +689,16 @@ export default function PictureDiary({
                   <input id="picture-diary-title" type="text" aria-label="제목" placeholder="제목" maxLength={100} value={entry.title} onChange={event => updateEntry({ title: event.target.value })}/>
                 </div>
 
-                <button type="button" className={drawingUrl ? "picture-diary-drawing-area has-image" : "picture-diary-drawing-area"}
-                  disabled={loading || uploading} onClick={() => setChoiceOpen(true)} aria-label="그림 추가 또는 변경">
+                <button
+                  type="button"
+                  className={drawingUrl ? "picture-diary-drawing-area has-image" : "picture-diary-drawing-area"}
+                  disabled={loading || uploading}
+                  onClick={() => { setDrawingHover(null); setChoiceOpen(true); }}
+                  onPointerEnter={updateDrawingHover}
+                  onPointerMove={updateDrawingHover}
+                  onPointerLeave={() => setDrawingHover(null)}
+                  aria-label="그림 추가 또는 변경"
+                >
                   {drawingUrl ? (
                     <>
                       <img
@@ -682,7 +719,15 @@ export default function PictureDiary({
                           suppressDrawingClickRef.current = false;
                         }}
                       />
-                      <span className="picture-diary-drawing-edit"><Brush size={15}/> 그림 변경</span>
+                      {drawingHover ? (
+                        <span
+                          className="picture-diary-drawing-hover-hint"
+                          style={{ left: drawingHover.x, top: drawingHover.y }}
+                          aria-hidden="true"
+                        >
+                          <Brush size={14}/> 그림 변경
+                        </span>
+                      ) : null}
                     </>
                   ) : (
                     <span className="picture-diary-drawing-empty">
