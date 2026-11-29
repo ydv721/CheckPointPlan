@@ -341,7 +341,6 @@ export default function AppSidebar({
             onMouseLeave={scheduleHoverClose}
           >
             <header className="app-sidebar-header">
-              <span className="app-sidebar-email" title={email}>{email}</span>
               <button
                 type="button"
                 className="app-sidebar-pin"
@@ -696,6 +695,7 @@ export default function AppSidebar({
                 <Trash2 size={18} />
                 <span>회원 탈퇴</span>
               </button>
+              <span className="app-sidebar-email app-sidebar-footer-email" title={email}>{email}</span>
             </div>
           </aside>
         </div>,
