@@ -1,5 +1,7 @@
 "use client";
 
+import { clamp, createId } from "@/lib/utils";
+
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import {
   ArrowLeft, Brush, Check, Download, Eraser, Eye, EyeOff, Layers3,
@@ -81,8 +83,6 @@ type Props = {
   onDeleteAccount: () => void;
 };
 
-const uid = () => globalThis.crypto?.randomUUID?.() || String(Date.now()) + "-" + Math.random().toString(36).slice(2);
-const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 const COLOR_SWATCHES = ["#202124", "#ffffff", "#e5484d", "#f08a38", "#e2b52d", "#39936b", "#3982c7", "#8264bd", "#d36b9a", "#8b9ec4"];
 
 export function createEmptySketchDocument(): SketchDocument {
@@ -92,7 +92,7 @@ export function createEmptySketchDocument(): SketchDocument {
     height: 1200,
     background: "#ffffff",
     backgroundStyle: "plain",
-    layers: [{ id: uid(), name: "레이어 1", visible: true, opacity: 100, strokes: [] }]
+    layers: [{ id: createId(), name: "레이어 1", visible: true, opacity: 100, strokes: [] }]
   };
 }
 
@@ -129,7 +129,7 @@ export function normalizeSketchDocument(value: unknown): SketchDocument {
       }) : [];
       if (points.length === 0 || (tool === "fill" && fillRuns.length === 0)) return [];
       return [{
-        id: typeof candidate.id === "string" ? candidate.id : uid(),
+        id: typeof candidate.id === "string" ? candidate.id : createId(),
         tool,
         color: typeof candidate.color === "string" && /^#[0-9a-fA-F]{6}$/.test(candidate.color) ? candidate.color : "#202124",
         size: Number.isFinite(candidate.size) ? clamp(Number(candidate.size), 1, 160) : 6,
@@ -139,7 +139,7 @@ export function normalizeSketchDocument(value: unknown): SketchDocument {
       }];
     }) : [];
     return [{
-      id: typeof item.id === "string" ? item.id : uid(),
+      id: typeof item.id === "string" ? item.id : createId(),
       name: typeof item.name === "string" ? item.name.slice(0, 32) : "레이어 " + (layerIndex + 1),
       visible: item.visible !== false,
       opacity: Number.isFinite(item.opacity) ? clamp(Number(item.opacity), 0, 100) : 100,
@@ -423,13 +423,13 @@ function splitStrokeByPolygon(stroke: SketchStroke, polygon: SketchPoint[]) {
       polygon.some(point => point.x >= run.x && point.x <= run.x + run.width && point.y >= run.y && point.y <= run.y + 1)
     );
     return intersects
-      ? { inside: [{ ...stroke, id: uid() }], outside: [] as SketchStroke[] }
+      ? { inside: [{ ...stroke, id: createId() }], outside: [] as SketchStroke[] }
       : { inside: [] as SketchStroke[], outside: [stroke] };
   }
   const path = strokeToPolyline(stroke);
   if (path.length === 1) {
     return pointInPolygon(path[0], polygon)
-      ? { inside: [{ ...stroke, id: uid() }], outside: [] as SketchStroke[] }
+      ? { inside: [{ ...stroke, id: createId() }], outside: [] as SketchStroke[] }
       : { inside: [] as SketchStroke[], outside: [stroke] };
   }
 
@@ -465,11 +465,11 @@ function splitStrokeByPolygon(stroke: SketchStroke, polygon: SketchPoint[]) {
   const outsidePieces = pieces.filter(piece => !piece.inside && piece.points.length > 1);
   if (!insidePieces.length) return { inside: [] as SketchStroke[], outside: [stroke] };
   if (isShape && insidePieces.length === 1 && outsidePieces.length === 0) {
-    return { inside: [{ ...stroke, id: uid() }], outside: [] as SketchStroke[] };
+    return { inside: [{ ...stroke, id: createId() }], outside: [] as SketchStroke[] };
   }
   const makeStroke = (points: SketchPoint[]): SketchStroke => ({
     ...stroke,
-    id: uid(),
+    id: createId(),
     tool: isShape ? "pen" : stroke.tool,
     points
   });
@@ -1014,7 +1014,7 @@ export default function SketchWorkspace({
     if (!fillRuns.length) return;
 
     const fillStroke: SketchStroke = {
-      id: uid(),
+      id: createId(),
       tool: "fill",
       color,
       size: 1,
@@ -1093,7 +1093,7 @@ export default function SketchWorkspace({
     if (!selectedLayer) return;
     const strokeTool = tool === "eraser" ? "eraser" : tool === "line" || tool === "rect" || tool === "ellipse" ? tool : "pen";
     const stroke: SketchStroke = {
-      id: uid(),
+      id: createId(),
       tool: strokeTool,
       color: color,
       size: tool === "eraser" ? eraserSize : brushSize,
@@ -1286,7 +1286,7 @@ export default function SketchWorkspace({
   }
 
   function addLayer() {
-    const layer: SketchLayer = { id: uid(), name: "레이어 " + (doc.layers.length + 1), visible: true, opacity: 100, strokes: [] };
+    const layer: SketchLayer = { id: createId(), name: "레이어 " + (doc.layers.length + 1), visible: true, opacity: 100, strokes: [] };
     const next = { ...docRef.current, layers: [...docRef.current.layers, layer] };
     commitDocument(next);
     setSelectedLayerId(layer.id);
@@ -1354,7 +1354,7 @@ export default function SketchWorkspace({
       layers: docRef.current.layers.map(layer => {
         const copies = layer.strokes.filter(stroke => selected.has(layer.id + ":" + stroke.id)).map(stroke => ({
           ...stroke,
-          id: uid(),
+          id: createId(),
           points: stroke.points.map(point => ({ ...point, x: clamp(point.x + 24, 0, docRef.current.width), y: clamp(point.y + 24, 0, docRef.current.height) })),
           ...(stroke.fillRuns ? { fillRuns: translateFillRuns(stroke.fillRuns, 24, 24, docRef.current.width, docRef.current.height) } : {})
         }));
