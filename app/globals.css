@@ -10791,7 +10791,7 @@ body:has(.sketch-workspace) .app-sidebar-panel::-webkit-scrollbar-thumb:hover {
     box-sizing:border-box !important;
   }
 
-  /* Picture Diary uses two equal pages with the binder at their shared edge. */
+  /* Picture Diary has no protruding index tabs, so keep the spread centered. */
   .picture-diary-canvas > .planner-spread.picture-diary-book-frame {
     display:grid !important;
     grid-template-columns:repeat(2,minmax(0,1fr)) !important;
@@ -10799,7 +10799,6 @@ body:has(.sketch-workspace) .app-sidebar-panel::-webkit-scrollbar-thumb:hover {
     gap:0 !important;
     border-radius:14px !important;
     background:var(--paper) !important;
-    transform:translateX(-24px) !important;
   }
 
   .picture-diary-canvas > .picture-diary-book-frame > .paper-page {
