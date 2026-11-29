@@ -4,7 +4,8 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { BookOpen, BookText, CalendarDays, CheckSquare, Plus, Clock3, Trash2, Pencil, Check, X, CheckCircle2, Folder, FolderOpen } from "lucide-react";
 import AppSidebar from "@/components/AppSidebar";
 import SiteHeader from "@/components/SiteHeader";
-import type { NotebookType } from "@/components/NotebookTypeSelection";
+import type { NotebookType } from "@/lib/types";
+import { NOTEBOOK_METADATA } from "@/lib/notebooks";
 import { formatDateLabel } from "@/lib/date";
 import { defaultCover, themes, type Cover, type ThemeName } from "@/lib/types";
 
@@ -49,12 +50,12 @@ type Props = {
   onDeleteAccount: () => void;
 };
 
-const TYPES: Record<NotebookType,{label:string;description:string;icon:typeof BookOpen}> = {
-  planner:{label:"플래너",description:"월간 · 일간 · 일정 관리",icon:CalendarDays},
-  "study-notes":{label:"필기 다이어리",description:"공부 · 강의 · 지식 정리",icon:BookText},
-  diary:{label:"그림일기",description:"날짜별 그림 · 하루 기록",icon:BookOpen},
-  checklist:{label:"체크리스트",description:"할 일 · 목표 · 점검",icon:CheckSquare},
-  "free-notes":{label:"프리 노트",description:"Markdown · 자유로운 글쓰기",icon:BookText}
+const NOTEBOOK_ICONS: Record<NotebookType, typeof BookOpen> = {
+  planner: CalendarDays,
+  "study-notes": BookText,
+  diary: BookOpen,
+  checklist: CheckSquare,
+  "free-notes": BookText
 };
 
 function NotebookCoverPreview({notebook,photoUrls}:{notebook:NotebookRecord;photoUrls:Record<string,string>}) {
@@ -316,8 +317,8 @@ export default function NotebookLibrary({email,themeStyle,darkMode,onDarkModeCha
           )}
           <div className="notebook-library-grid">
             {visibleNotebooks.map(notebook=>{
-              const meta=TYPES[notebook.notebook_type];
-              const Icon=meta.icon;
+              const meta = NOTEBOOK_METADATA[notebook.notebook_type];
+              const Icon = NOTEBOOK_ICONS[notebook.notebook_type];
               const hasSavedCover=Boolean(notebook.cover);
               const isRenaming=renameTargetId===notebook.id;
               return <div key={notebook.id} className={"notebook-book-card notebook-book-"+notebook.notebook_type}>
