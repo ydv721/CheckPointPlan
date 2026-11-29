@@ -1,5 +1,7 @@
 "use client";
 
+import { formatDateLabel } from "@/lib/date";
+
 import { useEffect, useState, type CSSProperties } from "react";
 import { BookOpen, BookText, CalendarDays, CheckSquare, Plus, Clock3, Trash2, Pencil, Check, X, CheckCircle2, Folder, FolderOpen } from "lucide-react";
 import AppSidebar from "@/components/AppSidebar";
@@ -55,13 +57,6 @@ const TYPES: Record<NotebookType,{label:string;description:string;icon:typeof Bo
   checklist:{label:"체크리스트",description:"할 일 · 목표 · 점검",icon:CheckSquare},
   "free-notes":{label:"프리 노트",description:"Markdown · 자유로운 글쓰기",icon:BookText}
 };
-
-function dateLabel(value:string) {
-  const date=new Date(value);
-  if(Number.isNaN(date.getTime()))return "";
-  const weekday=["일","월","화","수","목","금","토"][date.getDay()];
-  return `${date.getFullYear()} ${date.getMonth()+1} ${date.getDate()} ${weekday}`;
-}
 
 function NotebookCoverPreview({notebook,photoUrls}:{notebook:NotebookRecord;photoUrls:Record<string,string>}) {
   const cover=notebook.cover??defaultCover;
@@ -415,7 +410,7 @@ export default function NotebookLibrary({email,themeStyle,darkMode,onDarkModeCha
                   )}
                   {renameError&&isRenaming?<span className="notebook-book-rename-error" role="alert">{renameError}</span>:null}
                   <small>{meta.description}</small>
-                  <small className="notebook-book-date"><Clock3 size={11}/> {dateLabel(notebook.updated_at)}</small>
+                  <small className="notebook-book-date"><Clock3 size={11}/> {formatDateLabel(notebook.updated_at, "")}</small>
                 </div>
                 <button
                   type="button"
