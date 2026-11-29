@@ -1,12 +1,11 @@
 "use client";
 
-import { formatDateLabel } from "@/lib/date";
-
 import { useEffect, useState, type CSSProperties } from "react";
 import { BookOpen, BookText, CalendarDays, CheckSquare, Plus, Clock3, Trash2, Pencil, Check, X, CheckCircle2, Folder, FolderOpen } from "lucide-react";
 import AppSidebar from "@/components/AppSidebar";
 import SiteHeader from "@/components/SiteHeader";
 import type { NotebookType } from "@/components/NotebookTypeSelection";
+import { formatDateLabel } from "@/lib/date";
 import { defaultCover, themes, type Cover, type ThemeName } from "@/lib/types";
 
 export type NotebookRecord = {
