@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import {
   ArrowRight, BookOpen, Check, ChevronDown, Folder, FolderPlus, House, LogOut, Menu, Plus,
-  Moon, Palette, Pencil, Sparkles, Trash2, X
+  Moon, Palette, Pencil, Pin, PinOff, Sparkles, Trash2, X
 } from "lucide-react";
 import { themes, type ThemeName } from "@/lib/types";
 
@@ -12,6 +12,8 @@ type SidebarView = "library" | "planner" | "cover" | "markdown" | "markdown-cove
 export type SidebarFolder = { id: string; name: string };
 export type SidebarNotebook = { id: string; title: string; folder_id?: string | null };
 type FolderInlineEditor = { mode: "create" } | { mode: "rename"; folderId: string };
+
+const SIDEBAR_PIN_STORAGE_KEY = "checkpoint-app-sidebar-pinned";
 
 type AppSidebarProps = {
   email: string;
@@ -70,6 +72,7 @@ export default function AppSidebar({
 }: AppSidebarProps) {
   const [open, setOpen] = useState(false);
   const [hoverOpen, setHoverOpen] = useState(false);
+  const [pinned, setPinned] = useState(false);
   const [themeMenuOpen, setThemeMenuOpen] = useState(false);
   const [collapsedFolderIds, setCollapsedFolderIds] = useState<Set<string>>(() => new Set());
   const [unfiledCollapsed, setUnfiledCollapsed] = useState(false);
@@ -107,8 +110,30 @@ export default function AppSidebar({
     }
   };
 
+  const updatePinnedPreference = (nextPinned: boolean) => {
+    setPinned(nextPinned);
+    try {
+      if (nextPinned) window.localStorage.setItem(SIDEBAR_PIN_STORAGE_KEY, "true");
+      else window.localStorage.removeItem(SIDEBAR_PIN_STORAGE_KEY);
+    } catch {
+      // Keep the current-session setting even when browser storage is unavailable.
+    }
+  };
+
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem(SIDEBAR_PIN_STORAGE_KEY) === "true") {
+        setPinned(true);
+        setOpen(true);
+      }
+    } catch {
+      // The sidebar remains usable when browser storage is unavailable.
+    }
+  }, []);
+
   const closePanel = () => {
     clearHoverClose();
+    if (pinned) updatePinnedPreference(false);
     setOpen(false);
     setHoverOpen(false);
     if (!folderInlineSaving) {
@@ -147,6 +172,18 @@ export default function AppSidebar({
     setOpen(true);
   };
 
+  const togglePinned = () => {
+    const nextPinned = !pinned;
+    updatePinnedPreference(nextPinned);
+    clearHoverClose();
+    setOpen(true);
+    if (nextPinned) {
+      setHoverOpen(false);
+    } else {
+      setHoverOpen(window.matchMedia("(hover: hover) and (pointer: fine)").matches);
+    }
+  };
+
   useEffect(() => {
     if (!open) return;
 
@@ -157,32 +194,33 @@ export default function AppSidebar({
           clearTimeout(hoverCloseTimerRef.current);
           hoverCloseTimerRef.current = null;
         }
+        if (pinned) updatePinnedPreference(false);
         setOpen(false);
         setHoverOpen(false);
       }
     };
 
     document.addEventListener("keydown", closeOnEscape);
-    if (!hoverOpen) {
+    if (!hoverOpen && !pinned) {
       document.body.style.overflow = "hidden";
       closeRef.current?.focus();
     }
 
     return () => {
       document.removeEventListener("keydown", closeOnEscape);
-      if (!hoverOpen) {
+      if (!hoverOpen && !pinned) {
         document.body.style.overflow = previousOverflow;
         triggerRef.current?.focus();
       }
     };
-  }, [open, hoverOpen]);
+  }, [open, hoverOpen, pinned]);
 
   useEffect(() => () => {
     if (hoverCloseTimerRef.current !== null) clearTimeout(hoverCloseTimerRef.current);
   }, []);
 
   const runAction = (action?: () => void) => {
-    closePanel();
+    if (!pinned) closePanel();
     action?.();
   };
 
@@ -286,7 +324,7 @@ export default function AppSidebar({
 
       {open && typeof document !== "undefined" && createPortal(
         <div
-          className={hoverOpen ? "app-sidebar-backdrop is-hover-open" : "app-sidebar-backdrop"}
+          className={hoverOpen ? "app-sidebar-backdrop is-hover-open" : pinned ? "app-sidebar-backdrop is-pinned" : "app-sidebar-backdrop"}
           role="presentation"
           onMouseDown={event => {
             if (event.target === event.currentTarget) closePanel();
@@ -297,13 +335,23 @@ export default function AppSidebar({
             className={panelDarkMode ? "app-sidebar-panel app-sidebar-panel-dark app-sidebar-panel-library" : currentView === "library" ? "app-sidebar-panel app-sidebar-panel-library" : "app-sidebar-panel"}
             style={panelStyle}
             role="dialog"
-            aria-modal={!hoverOpen}
+            aria-modal={!hoverOpen && !pinned}
             aria-label="메뉴"
             onMouseEnter={clearHoverClose}
             onMouseLeave={scheduleHoverClose}
           >
             <header className="app-sidebar-header">
               <span className="app-sidebar-email" title={email}>{email}</span>
+              <button
+                type="button"
+                className="app-sidebar-pin"
+                aria-label={pinned ? "사이드바 고정 해제" : "사이드바 고정"}
+                aria-pressed={pinned}
+                title={pinned ? "고정 해제" : "사이드바 고정"}
+                onClick={togglePinned}
+              >
+                {pinned ? <Pin size={18} /> : <PinOff size={18} />}
+              </button>
               <button
                 ref={closeRef}
                 type="button"
