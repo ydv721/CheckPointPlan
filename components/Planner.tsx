@@ -11,21 +11,19 @@ import Timetable from "@/components/Timetable";
 import AppSidebar from "@/components/AppSidebar";
 import SiteHeader from "@/components/SiteHeader";
 import PlannerSpread from "@/components/PlannerSpread";
-import NotebookTypeSelection, { type NotebookType } from "@/components/NotebookTypeSelection";
+import NotebookTypeSelection from "@/components/NotebookTypeSelection";
 import NotebookLibrary, { type NotebookFolder, type NotebookRecord } from "@/components/NotebookLibrary";
 import MarkdownDiary from "@/components/MarkdownDiary";
 import PictureDiary from "@/components/PictureDiary";
 import { supabase } from "@/lib/supabase";
 import { formatDateLabel, getLocalDateString } from "@/lib/date";
 import { createId } from "@/lib/utils";
+import { NOTEBOOK_METADATA, DEFAULT_NOTEBOOK_THEME, DEFAULT_NOTEBOOK_CUSTOM_COLOR } from "@/lib/notebooks";
 import { isCoverBrandSlogan, sanitizeHex, setOpacity } from "@/lib/cover";
 import { EMOJI_CATEGORIES, EMOJI_SEARCH_TERMS } from "@/lib/emoji";
-import { defaultCover, emptyEntry, themes, type Cover, type CoverItem, type CoverPattern, type Entry, type FocusItem, type MonthEntry, type ThemeName, type Todo, type TodoStatus } from "@/lib/types";
+import { defaultCover, emptyEntry, themes, type Cover, type CoverItem, type CoverPattern, type Entry, type FocusItem, type MonthEntry, type NotebookType, type ThemeName, type Todo, type TodoStatus } from "@/lib/types";
 
 const PENS = ["#F4B8CA", "#F6E39A", "#CDE7B8", "#B9D8F4", "#CDBDEB"];
-const NOTEBOOK_LABELS:Record<NotebookType,string>={planner:"플래너","study-notes":"필기 다이어리",diary:"그림일기",checklist:"체크리스트","free-notes":"프리 노트"};
-const DEFAULT_NOTEBOOK_THEME:ThemeName="blue";
-const DEFAULT_NOTEBOOK_CUSTOM_COLOR="#8b9ec4";
 
 function parseMonthEntries(raw: unknown): Record<string, MonthEntry> {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
@@ -745,7 +743,7 @@ export default function Planner() {
     setCreatingNotebook(true);
     setNotebookTypeNotice("");
     setAlert("");
-    const title=NOTEBOOK_LABELS[type];
+    const title=NOTEBOOK_METADATA[type].label;
     const folderId=pendingNotebookFolderId;
     const {data,error}=await client.from("notebooks").insert({user_id:user.id,notebook_type:type,title,folder_id:folderId})
       .select("id,notebook_type,title,created_at,updated_at,folder_id").single();
@@ -889,7 +887,7 @@ export default function Planner() {
 
   async function openNotebook(notebook: NotebookRecord) {
     if(notebook.notebook_type!=="free-notes"&&notebook.notebook_type!=="diary"&&notebook.notebook_type!=="planner"){
-      setNotebookTypeNotice(NOTEBOOK_LABELS[notebook.notebook_type]+" 편집 화면은 다음 단계에서 연결할게.");
+      setNotebookTypeNotice(NOTEBOOK_METADATA[notebook.notebook_type].label+" 편집 화면은 다음 단계에서 연결할게.");
       return;
     }
     if(activeNotebookId && hydrated) await saveNow(entry);
