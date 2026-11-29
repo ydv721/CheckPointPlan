@@ -1,15 +1,13 @@
 "use client";
 
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import type { User } from "@supabase/supabase-js";
+import {
+  CalendarDays, Check, ChevronLeft, ChevronRight, Plus, Star, Trash2, X, Search, CircleHelp
+} from "lucide-react";
 import AuthScreen from "@/components/AuthScreen";
 import CoverPage from "@/components/CoverPage";
 import Timetable from "@/components/Timetable";
-import { formatDateLabel, getLocalDateString } from "@/lib/date";
-import { createId } from "@/lib/utils";
-import { isCoverBrandSlogan, sanitizeHex, setOpacity } from "@/lib/cover";
-import { EMOJI_CATEGORIES, EMOJI_SEARCH_TERMS } from "@/lib/emoji";
-
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import type { User } from "@supabase/supabase-js";
 import AppSidebar from "@/components/AppSidebar";
 import SiteHeader from "@/components/SiteHeader";
 import PlannerSpread from "@/components/PlannerSpread";
@@ -17,11 +15,11 @@ import NotebookTypeSelection, { type NotebookType } from "@/components/NotebookT
 import NotebookLibrary, { type NotebookFolder, type NotebookRecord } from "@/components/NotebookLibrary";
 import MarkdownDiary from "@/components/MarkdownDiary";
 import PictureDiary from "@/components/PictureDiary";
-import {
-  CalendarDays, Check, ChevronLeft, ChevronRight,
-  Plus, Star, Trash2, X, Search, CircleHelp
-} from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { formatDateLabel, getLocalDateString } from "@/lib/date";
+import { createId } from "@/lib/utils";
+import { isCoverBrandSlogan, sanitizeHex, setOpacity } from "@/lib/cover";
+import { EMOJI_CATEGORIES, EMOJI_SEARCH_TERMS } from "@/lib/emoji";
 import { defaultCover, emptyEntry, themes, type Cover, type CoverItem, type CoverPattern, type Entry, type FocusItem, type MonthEntry, type ThemeName, type Todo, type TodoStatus } from "@/lib/types";
 
 const PENS = ["#F4B8CA", "#F6E39A", "#CDE7B8", "#B9D8F4", "#CDBDEB"];
