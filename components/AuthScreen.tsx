@@ -50,7 +50,13 @@ export default function AuthScreen({ onUser }: { onUser: (u: User) => void }) {
         if(data.user) onUser(data.user);
       }
     } catch(err) {
-      setMessage(err instanceof Error ? "로그인 중 문제가 발생했습니다: " + err.message : "로그인 중 문제가 발생했습니다.");
+      const errorMessage=err instanceof Error ? err.message : "";
+      const errorCode=typeof err==="object"&&err!==null&&"code" in err ? String(err.code) : "";
+      if(errorCode==="over_email_send_rate_limit"||/email rate limit exceeded/i.test(errorMessage)) {
+        setMessage("인증 메일 발송이 일시적으로 제한되었습니다. 현재 이메일 발송 한도에 도달했습니다. 잠시 후 다시 시도해 주세요.");
+      } else {
+        setMessage(errorMessage ? "로그인 중 문제가 발생했습니다: " + errorMessage : "로그인 중 문제가 발생했습니다.");
+      }
     } finally {setBusy(false);}
   }
   return <div className="auth-page">
