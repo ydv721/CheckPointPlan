@@ -9657,9 +9657,6 @@ body:has(.sketch-workspace) .app-sidebar-panel::-webkit-scrollbar-thumb:hover {
   touch-action:none;
   user-select:none;
 }
-.picture-diary-drawing-area.has-image .picture-diary-drawing-edit {
-  z-index:1;
-}
 .picture-diary-drawing-empty {
   display:flex;
   flex-direction:column;
@@ -9674,21 +9671,23 @@ body:has(.sketch-workspace) .app-sidebar-panel::-webkit-scrollbar-thumb:hover {
   font-size:13px;
   font-weight:800;
 }
-.picture-diary-drawing-edit {
+.picture-diary-drawing-hover-hint {
   position:absolute;
-  right:12px;
-  bottom:12px;
+  z-index:3;
   display:inline-flex;
   align-items:center;
   gap:6px;
   padding:8px 11px;
   border:1px solid var(--line);
   border-radius:8px;
-  background:var(--paper);
+  background:color-mix(in srgb,var(--paper) 94%,transparent);
   color:var(--ink);
-  box-shadow:0 3px 12px rgba(20,30,50,.12);
+  box-shadow:0 3px 12px rgba(20,30,50,.16);
   font-size:11px;
   font-weight:800;
+  line-height:1;
+  white-space:nowrap;
+  pointer-events:none;
 }
 .diary-right-footer {
   display:flex;
