@@ -13,6 +13,7 @@ import {
   highlightCodeBlocks, htmlToMarkdown, markdownToHtml
 } from "@/components/MarkdownDiary";
 import type { ThemeName } from "@/lib/types";
+import { createId, formatDateLabel, getLocalDateString, shiftLocalDate } from "@/lib/utils";
 
 type DiaryDrawingState = SketchDocument & {
   imagePositionX?: number;
@@ -77,27 +78,6 @@ const WEATHER_OPTIONS = [
   { id: "snowy", label: "눈", emoji: "❄️" },
   { id: "windy", label: "바람", emoji: "🍃" }
 ];
-const uid = () => globalThis.crypto?.randomUUID?.() || String(Date.now()) + "-" + Math.random().toString(36).slice(2);
-
-function localToday() {
-  const date = new Date();
-  return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
-}
-
-function dateLabel(value: string) {
-  const parts = value.split("-").map(Number);
-  if (parts.length !== 3 || parts.some(number => !number)) return value;
-  const date = new Date(parts[0], parts[1] - 1, parts[2]);
-  const weekday = ["일", "월", "화", "수", "목", "금", "토"][date.getDay()];
-  return parts[0] + " " + parts[1] + " " + parts[2] + " " + weekday;
-}
-
-function shiftDate(value: string, amount: number) {
-  const [year, month, day] = value.split("-").map(Number);
-  const date = new Date(year, month - 1, day + amount);
-  return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
-}
-
 function emptyEntry(notebookId: string, userId: string, date: string): DiaryEntry {
   return {
     notebook_id: notebookId,
@@ -299,7 +279,7 @@ export default function PictureDiary({
   onDeleteAccount
 }: Props) {
   const [date, setDate] = useState(localToday);
-  const [entry, setEntry] = useState<DiaryEntry>(() => emptyEntry(notebookId, userId, localToday()));
+  const [entry, setEntry] = useState<DiaryEntry>(() => emptyEntry(notebookId, userId, getLocalDateString()));
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [drawingUrl, setDrawingUrl] = useState("");
@@ -539,7 +519,7 @@ export default function PictureDiary({
     setUploading(true);
     setError("");
     const extension = ({ "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif" } as Record<string, string>)[file.type];
-    const path = userId + "/" + notebookId + "/" + date + "/" + uid() + "." + extension;
+    const path = userId + "/" + notebookId + "/" + date + "/" + createId() + "." + extension;
     const previousPath = entryRef.current.drawing_path;
     const previousState = entryRef.current.drawing_state;
     const previousUrl = drawingUrl;
@@ -646,9 +626,9 @@ export default function PictureDiary({
               <section className="paper-page left-page diary-left-page" aria-label="오늘의 그림">
                 <div className="diary-date-heading">
                   <div className="diary-date-navigation">
-                    <button type="button" className="month-nav-button" aria-label="이전 날짜" title="이전 날짜" disabled={loading || uploading} onClick={() => void navigateDate(shiftDate(date, -1))}><ChevronLeft size={16}/></button>
-                    <strong>{dateLabel(date)}</strong>
-                    <button type="button" className="month-nav-button" aria-label="다음 날짜" title="다음 날짜" disabled={loading || uploading} onClick={() => void navigateDate(shiftDate(date, 1))}><ChevronRight size={16}/></button>
+                    <button type="button" className="month-nav-button" aria-label="이전 날짜" title="이전 날짜" disabled={loading || uploading} onClick={() => void navigateDate(shiftLocalDate(date, -1))}><ChevronLeft size={16}/></button>
+                    <strong>{formatDateLabel(date, date)}</strong>
+                    <button type="button" className="month-nav-button" aria-label="다음 날짜" title="다음 날짜" disabled={loading || uploading} onClick={() => void navigateDate(shiftLocalDate(date, 1))}><ChevronRight size={16}/></button>
                     <div className="date-picker-trigger">
                       <button
                         type="button"
