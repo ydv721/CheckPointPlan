@@ -1,6 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ChangeEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { clamp, createId } from "@/lib/utils";
+import { formatDateLabel, getLocalDateString, shiftDate } from "@/lib/date";
+
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ChangeEvent, type PointerEvent as ReactPointerEvent } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   Brush, CalendarDays, ChevronLeft, ChevronRight, ImagePlus, X
@@ -9,9 +12,7 @@ import AppSidebar, { type SidebarFolder, type SidebarNotebook } from "@/componen
 import SiteHeader from "@/components/SiteHeader";
 import PlannerSpread from "@/components/PlannerSpread";
 import SketchWorkspace, { createEmptySketchDocument, type SketchDocument } from "@/components/SketchWorkspace";
-import {
-  highlightCodeBlocks, htmlToMarkdown, markdownToHtml
-} from "@/components/MarkdownDiary";
+import { highlightCodeBlocks, htmlToMarkdown, markdownToHtml } from "@/lib/markdown";
 import type { ThemeName } from "@/lib/types";
 
 type DiaryDrawingState = SketchDocument & {
@@ -68,8 +69,6 @@ type Props = {
   onDeleteAccount: () => void;
 };
 
-const clampDrawingPosition = (value: number) => Math.min(100, Math.max(0, value));
-
 const WEATHER_OPTIONS = [
   { id: "sunny", label: "맑음", emoji: "☀️" },
   { id: "cloudy", label: "흐림", emoji: "☁️" },
@@ -77,27 +76,6 @@ const WEATHER_OPTIONS = [
   { id: "snowy", label: "눈", emoji: "❄️" },
   { id: "windy", label: "바람", emoji: "🍃" }
 ];
-const uid = () => globalThis.crypto?.randomUUID?.() || String(Date.now()) + "-" + Math.random().toString(36).slice(2);
-
-function localToday() {
-  const date = new Date();
-  return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
-}
-
-function dateLabel(value: string) {
-  const parts = value.split("-").map(Number);
-  if (parts.length !== 3 || parts.some(number => !number)) return value;
-  const date = new Date(parts[0], parts[1] - 1, parts[2]);
-  const weekday = ["일", "월", "화", "수", "목", "금", "토"][date.getDay()];
-  return parts[0] + " " + parts[1] + " " + parts[2] + " " + weekday;
-}
-
-function shiftDate(value: string, amount: number) {
-  const [year, month, day] = value.split("-").map(Number);
-  const date = new Date(year, month - 1, day + amount);
-  return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
-}
-
 function emptyEntry(notebookId: string, userId: string, date: string): DiaryEntry {
   return {
     notebook_id: notebookId,
@@ -299,7 +277,7 @@ export default function PictureDiary({
   onDeleteAccount
 }: Props) {
   const [date, setDate] = useState(localToday);
-  const [entry, setEntry] = useState<DiaryEntry>(() => emptyEntry(notebookId, userId, localToday()));
+  const [entry, setEntry] = useState<DiaryEntry>(() => emptyEntry(notebookId, userId, getLocalDateString()));
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [drawingUrl, setDrawingUrl] = useState("");
@@ -475,8 +453,8 @@ export default function PictureDiary({
       pointerId: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
-      originX: clampDrawingPosition(drawingState?.imagePositionX ?? 50),
-      originY: clampDrawingPosition(drawingState?.imagePositionY ?? 50),
+      originX: clamp(drawingState?.imagePositionX ?? 50, 0, 100),
+      originY: clamp(drawingState?.imagePositionY ?? 50, 0, 100),
       overflowX,
       overflowY,
       moved: false
@@ -495,10 +473,10 @@ export default function PictureDiary({
     if (!active.moved) return;
 
     const imagePositionX = active.overflowX > 0
-      ? clampDrawingPosition(active.originX - deltaX / active.overflowX * 100)
+      ? clamp(active.originX - deltaX / active.overflowX * 100, 0, 100)
       : active.originX;
     const imagePositionY = active.overflowY > 0
-      ? clampDrawingPosition(active.originY - deltaY / active.overflowY * 100)
+      ? clamp(active.originY - deltaY / active.overflowY * 100, 0, 100)
       : active.originY;
     const drawingState = entryRef.current.drawing_state ?? createEmptySketchDocument();
     updateEntry({
@@ -539,7 +517,7 @@ export default function PictureDiary({
     setUploading(true);
     setError("");
     const extension = ({ "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif" } as Record<string, string>)[file.type];
-    const path = userId + "/" + notebookId + "/" + date + "/" + uid() + "." + extension;
+    const path = userId + "/" + notebookId + "/" + date + "/" + createId() + "." + extension;
     const previousPath = entryRef.current.drawing_path;
     const previousState = entryRef.current.drawing_state;
     const previousUrl = drawingUrl;
@@ -647,7 +625,7 @@ export default function PictureDiary({
                 <div className="diary-date-heading">
                   <div className="diary-date-navigation">
                     <button type="button" className="month-nav-button" aria-label="이전 날짜" title="이전 날짜" disabled={loading || uploading} onClick={() => void navigateDate(shiftDate(date, -1))}><ChevronLeft size={16}/></button>
-                    <strong>{dateLabel(date)}</strong>
+                    <strong>{formatDateLabel(date)}</strong>
                     <button type="button" className="month-nav-button" aria-label="다음 날짜" title="다음 날짜" disabled={loading || uploading} onClick={() => void navigateDate(shiftDate(date, 1))}><ChevronRight size={16}/></button>
                     <div className="date-picker-trigger">
                       <button
