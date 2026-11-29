@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import {
   ArrowRight, BookOpen, Check, ChevronDown, Folder, FolderPlus, House, LogOut, Menu, Plus,
-  Moon, Palette, Pencil, Pin, PinOff, Sparkles, Trash2, X
+  Moon, Palette, Pencil, Sparkles, Trash2, X
 } from "lucide-react";
 import { themes, type ThemeName } from "@/lib/types";
 
@@ -349,7 +349,37 @@ export default function AppSidebar({
                 title={pinned ? "고정 해제" : "사이드바 고정"}
                 onClick={togglePinned}
               >
-                {pinned ? <Pin size={18} /> : <PinOff size={18} />}
+                {pinned ? (
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <rect x="3.5" y="4.5" width="17" height="15" rx="3" />
+                    <path d="M8.5 7v10" />
+                  </svg>
+                ) : (
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="m4.5 8 4 4-4 4" />
+                    <path d="M11 7h9M11 12h9M11 17h9" />
+                  </svg>
+                )}
               </button>
               <button
                 ref={closeRef}
