@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type CSSProperties, type Dispatch, type SetStateAction, type PointerEvent as ReactPointerEvent } from "react";
+import { useMemo, useRef, useState, type CSSProperties, type Dispatch, type SetStateAction, type PointerEvent as ReactPointerEvent } from "react";
 import { Check, ChevronDown, Expand, ImagePlus, Plus, RotateCw, Search, Trash2 } from "lucide-react";
 import PlannerSpread from "@/components/PlannerSpread";
 import { clamp, createId } from "@/lib/utils";
@@ -69,17 +69,19 @@ export default function CoverPage({cover,setCover,theme,handleUpload,photoUrls}:
     addSticker(emoji);
     setRecentEmojis(current=>[emoji,...current.filter(value=>value!==emoji)].slice(0,32));
   }
-  const normalizedEmojiSearch=emojiSearch.trim().toLocaleLowerCase();
+  const emojiSearchTerm=emojiSearch.trim();
+  const normalizedEmojiSearch=emojiSearchTerm.toLocaleLowerCase();
   const activeEmojiCategory=EMOJI_CATEGORIES.find(category=>category.id===emojiCategory);
-  const visibleEmojiItems=normalizedEmojiSearch
-    ?Array.from(new Set(EMOJI_CATEGORIES.flatMap(category=>category.items.filter(emoji=>
-      category.label.toLocaleLowerCase().includes(normalizedEmojiSearch)||
-      (EMOJI_SEARCH_TERMS[emoji]??"").toLocaleLowerCase().includes(normalizedEmojiSearch)||
-      emoji.includes(emojiSearch.trim())
-    ))))
-    :emojiCategory==="recent"
-      ?recentEmojis
-      :activeEmojiCategory?.items??[];
+  const visibleEmojiItems=useMemo(()=>{
+    if(normalizedEmojiSearch) {
+      return Array.from(new Set(EMOJI_CATEGORIES.flatMap(category=>category.items.filter(emoji=>
+        category.label.toLocaleLowerCase().includes(normalizedEmojiSearch)||
+        (EMOJI_SEARCH_TERMS[emoji]??"").toLocaleLowerCase().includes(normalizedEmojiSearch)||
+        emoji.includes(emojiSearchTerm)
+      ))));
+    }
+    return emojiCategory==="recent"?recentEmojis:activeEmojiCategory?.items??[];
+  },[normalizedEmojiSearch,emojiSearchTerm,emojiCategory,recentEmojis,activeEmojiCategory]);
   function addText() {
     const item:CoverItem={id:createId(),kind:"text",value:"새 텍스트",x:50,y:58,size:16,rotation:0,width:76,height:20};
     setCover(c=>({...c,items:[...c.items,item]}));
