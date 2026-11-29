@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ChangeEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ChangeEvent, type PointerEvent as ReactPointerEvent, type UIEvent as ReactUIEvent } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   Brush, CalendarDays, ChevronLeft, ChevronRight, ImagePlus, X
@@ -108,7 +108,7 @@ function entrySnapshot(entry: DiaryEntry) {
 }
 
 type Meridiem = "AM" | "PM";
-type TimePart = "hour" | "minute" | null;
+const DIARY_TIME_ROW_HEIGHT = 30;
 
 function parseDiaryTime(value: string) {
   const match = /^(\d{2}):(\d{2})$/.exec(value);
@@ -134,121 +134,133 @@ function DiaryTimePicker({ label, value, onChange }: {
   onChange: (value: string) => void;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const hourScrollRef = useRef<HTMLDivElement>(null);
+  const minuteScrollRef = useRef<HTMLDivElement>(null);
+  const initialScrollRef = useRef({ hour: 12, minute: 0 });
   const current = parseDiaryTime(value);
-  const [activePart, setActivePart] = useState<TimePart>(null);
-  const [hourDraft, setHourDraft] = useState(String(current.hour));
-  const [minuteDraft, setMinuteDraft] = useState(String(current.minute).padStart(2, "0"));
+  const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
-    if (!activePart) return;
+    if (!isOpen) return;
+    const initial = initialScrollRef.current;
+    if (hourScrollRef.current) {
+      hourScrollRef.current.scrollTop = (initial.hour - 1) * DIARY_TIME_ROW_HEIGHT;
+    }
+    if (minuteScrollRef.current) {
+      minuteScrollRef.current.scrollTop = initial.minute * DIARY_TIME_ROW_HEIGHT;
+    }
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
     const handlePointerDown = (event: PointerEvent) => {
       if (event.target instanceof Node && rootRef.current?.contains(event.target)) return;
-      setActivePart(null);
+      setIsOpen(false);
     };
     document.addEventListener("pointerdown", handlePointerDown);
     return () => document.removeEventListener("pointerdown", handlePointerDown);
-  }, [activePart]);
+  }, [isOpen]);
 
   function updateTime(period: Meridiem, hour: number, minute: number) {
     onChange(toStoredDiaryTime(period, hour, minute));
   }
 
-  function togglePart(part: Exclude<TimePart, null>) {
-    if (activePart === part) {
-      setActivePart(null);
-      return;
-    }
-    setHourDraft(String(current.hour));
-    setMinuteDraft(String(current.minute).padStart(2, "0"));
-    setActivePart(part);
+  function openPicker() {
+    if (isOpen) return;
+    initialScrollRef.current = { hour: current.hour, minute: current.minute };
+    setIsOpen(true);
   }
 
-  function commitHour() {
-    const normalized = hourDraft.trim();
-    const parsed = /^\d{1,2}$/.test(normalized) ? Number(normalized) : NaN;
-    if (parsed >= 1 && parsed <= 12) {
-      updateTime(current.period, parsed, current.minute);
-      setHourDraft(String(parsed));
-    } else {
-      setHourDraft(String(current.hour));
-    }
+  function handleHourScroll(event: ReactUIEvent<HTMLDivElement>) {
+    const nextHour = clamp(
+      Math.round(event.currentTarget.scrollTop / DIARY_TIME_ROW_HEIGHT) + 1,
+      1,
+      12
+    );
+    if (nextHour !== current.hour) updateTime(current.period, nextHour, current.minute);
   }
 
-  function commitMinute() {
-    const normalized = minuteDraft.trim();
-    const parsed = /^\d{1,2}$/.test(normalized) ? Number(normalized) : NaN;
-    if (parsed >= 0 && parsed <= 59) {
-      updateTime(current.period, current.hour, parsed);
-      setMinuteDraft(String(parsed).padStart(2, "0"));
-    } else {
-      setMinuteDraft(String(current.minute).padStart(2, "0"));
-    }
+  function handleMinuteScroll(event: ReactUIEvent<HTMLDivElement>) {
+    const nextMinute = clamp(
+      Math.round(event.currentTarget.scrollTop / DIARY_TIME_ROW_HEIGHT),
+      0,
+      59
+    );
+    if (nextMinute !== current.minute) updateTime(current.period, current.hour, nextMinute);
+  }
+
+  function selectHour(hour: number) {
+    updateTime(current.period, hour, current.minute);
+    hourScrollRef.current?.scrollTo({
+      top: (hour - 1) * DIARY_TIME_ROW_HEIGHT,
+      behavior: "smooth"
+    });
+  }
+
+  function selectMinute(minute: number) {
+    updateTime(current.period, current.hour, minute);
+    minuteScrollRef.current?.scrollTo({
+      top: minute * DIARY_TIME_ROW_HEIGHT,
+      behavior: "smooth"
+    });
   }
 
   return (
     <div className="diary-time-field">
       <span className="diary-field-label">{label}</span>
-      <div className="diary-time-picker" ref={rootRef}>
+      <div className={"diary-time-picker" + (isOpen ? " is-open" : "")} ref={rootRef}>
         <div className="diary-time-value">
           <button type="button" className="diary-time-period" aria-label={label + " 오전/오후 변경"}
             onClick={() => {
-              setActivePart(null);
+              setIsOpen(false);
               updateTime(current.period === "AM" ? "PM" : "AM", current.hour, current.minute);
             }}>
             {current.period}
           </button>
           <button type="button" className="diary-time-segment" aria-label={label + " 시 선택"}
-            aria-expanded={activePart === "hour"} onClick={() => togglePart("hour")}>
-            {String(current.hour).padStart(2, "0")}
+            aria-expanded={isOpen} onClick={openPicker}>
+            {current.hour}
           </button>
           <span className="diary-time-colon" aria-hidden="true">:</span>
           <button type="button" className="diary-time-segment" aria-label={label + " 분 선택"}
-            aria-expanded={activePart === "minute"} onClick={() => togglePart("minute")}>
+            aria-expanded={isOpen} onClick={openPicker}>
             {String(current.minute).padStart(2, "0")}
           </button>
         </div>
 
-        {activePart === "hour" ? (
-          <div className="diary-time-popover" role="group" aria-label={label + " 시 선택"}>
-            <div className="diary-time-options diary-time-hour-options">
-              {Array.from({ length: 12 }, (_, index) => index + 1).map(hour => (
-                <button key={hour} type="button" className={current.hour === hour ? "is-selected" : ""}
-                  onClick={() => { updateTime(current.period, hour, current.minute); setHourDraft(String(hour)); setActivePart(null); }}>
-                  {hour}
-                </button>
-              ))}
+        {isOpen ? (
+          <div className="diary-time-popover" role="group" aria-label={label + " 시간 선택"}>
+            <div className="diary-time-scroll-column">
+              <div className="diary-time-scroll" ref={hourScrollRef} role="listbox"
+                aria-label={label + " 시"} tabIndex={0} onScroll={handleHourScroll}>
+                <div className="diary-time-scroll-spacer" aria-hidden="true" />
+                {Array.from({ length: 12 }, (_, index) => index + 1).map(hour => (
+                  <button key={hour} type="button" role="option" aria-selected={current.hour === hour}
+                    className={"diary-time-scroll-option" + (current.hour === hour ? " is-selected" : "")}
+                    onClick={() => selectHour(hour)}>
+                    {hour}
+                  </button>
+                ))}
+                <div className="diary-time-scroll-spacer" aria-hidden="true" />
+              </div>
             </div>
-            <label className="diary-time-direct-input">
-              <span>직접 입력</span>
-              <input type="text" inputMode="numeric" pattern="[0-9]*" maxLength={2} aria-label={label + " 시 직접 입력"}
-                value={hourDraft} onChange={event => setHourDraft(event.target.value.replace(/\D/g, "").slice(0, 2))}
-                onBlur={commitHour}
-                onKeyDown={event => {
-                  if (event.key === "Enter") { event.preventDefault(); commitHour(); setActivePart(null); }
-                }}/>
-            </label>
-          </div>
-        ) : null}
 
-        {activePart === "minute" ? (
-          <div className="diary-time-popover is-minute" role="group" aria-label={label + " 분 선택"}>
-            <div className="diary-time-options diary-time-minute-options">
-              {[0, 10, 20, 30, 40, 50].map(minute => (
-                <button key={minute} type="button" className={current.minute === minute ? "is-selected" : ""}
-                  onClick={() => { updateTime(current.period, current.hour, minute); setMinuteDraft(String(minute).padStart(2, "0")); setActivePart(null); }}>
-                  {String(minute).padStart(2, "0")}
-                </button>
-              ))}
+            <span className="diary-time-scroll-colon" aria-hidden="true">:</span>
+
+            <div className="diary-time-scroll-column">
+              <div className="diary-time-scroll" ref={minuteScrollRef} role="listbox"
+                aria-label={label + " 분"} tabIndex={0} onScroll={handleMinuteScroll}>
+                <div className="diary-time-scroll-spacer" aria-hidden="true" />
+                {Array.from({ length: 60 }, (_, minute) => minute).map(minute => (
+                  <button key={minute} type="button" role="option" aria-selected={current.minute === minute}
+                    className={"diary-time-scroll-option" + (current.minute === minute ? " is-selected" : "")}
+                    onClick={() => selectMinute(minute)}>
+                    {String(minute).padStart(2, "0")}
+                  </button>
+                ))}
+                <div className="diary-time-scroll-spacer" aria-hidden="true" />
+              </div>
             </div>
-            <label className="diary-time-direct-input">
-              <span>직접 입력</span>
-              <input type="text" inputMode="numeric" pattern="[0-9]*" maxLength={2} aria-label={label + " 분 직접 입력"}
-                value={minuteDraft} onChange={event => setMinuteDraft(event.target.value.replace(/\D/g, "").slice(0, 2))}
-                onBlur={commitMinute}
-                onKeyDown={event => {
-                  if (event.key === "Enter") { event.preventDefault(); commitMinute(); setActivePart(null); }
-                }}/>
-            </label>
           </div>
         ) : null}
       </div>
