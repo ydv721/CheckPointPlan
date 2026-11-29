@@ -47,7 +47,7 @@ export default function EmailConfirmedPage() {
     status === "checking"
       ? "잠시만 기다려 주세요."
       : status === "confirmed"
-        ? "CHECKPOINT에 오신 것을 환영합니다. 이제 다이어리를 이용하실 수 있습니다."
+        ? "CHECKPOINT에 오신 것을 환영합니다. 이제 다이어리를 만들고 사용할 수 있습니다."
         : "인증 링크가 만료되었거나 확인이 완료되지 않았을 수 있어요. CHECKPOINT에서 다시 로그인해 주세요.";
 
   return (
