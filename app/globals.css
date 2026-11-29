@@ -7879,6 +7879,7 @@ body:has(.sketch-workspace) .app-sidebar-panel::-webkit-scrollbar-thumb:hover {
 }
 .app-sidebar-trigger:focus-visible,
 .app-sidebar-close:focus-visible,
+.app-sidebar-pin:focus-visible,
 .app-sidebar-navigation button:focus-visible,
 .app-sidebar-footer button:focus-visible {
   outline:2px solid var(--accent);
@@ -7918,7 +7919,7 @@ body:has(.sketch-workspace) .app-sidebar-panel::-webkit-scrollbar-thumb:hover {
   padding-bottom:6px;
 }
 .app-sidebar-email {
-  max-width:calc(100% - 50px);
+  max-width:calc(100% - 100px);
   overflow:hidden;
   color:var(--ink);
   font-size:11px;
@@ -7927,6 +7928,27 @@ body:has(.sketch-workspace) .app-sidebar-panel::-webkit-scrollbar-thumb:hover {
   text-align:right;
   text-overflow:ellipsis;
   white-space:nowrap;
+}
+.app-sidebar-pin {
+  width:38px;
+  height:38px;
+  display:grid;
+  place-items:center;
+  flex:0 0 auto;
+  border:0;
+  border-radius:11px;
+  background:transparent;
+  color:var(--ink);
+  transition:background .16s ease,color .16s ease;
+}
+.app-sidebar-pin:hover,
+.app-sidebar-pin[aria-pressed="true"] {
+  background:var(--soft);
+  color:var(--accent);
+}
+.app-sidebar-pin:focus-visible {
+  outline:2px solid var(--accent);
+  outline-offset:3px;
 }
 .app-sidebar-close {
   width:38px;
@@ -11923,14 +11945,16 @@ body:has(.sketch-workspace) .app-sidebar-panel::-webkit-scrollbar-thumb:hover {
   }
 }
 
-/* Hover-open sidebar is a lightweight flyout, not a modal backdrop. */
-.app-sidebar-backdrop.is-hover-open {
+/* Hover-open and pinned sidebars stay above the page without blocking the rest of it. */
+.app-sidebar-backdrop.is-hover-open,
+.app-sidebar-backdrop.is-pinned {
   background:transparent;
   pointer-events:none;
   animation:none;
 }
 
-.app-sidebar-backdrop.is-hover-open > .app-sidebar-panel {
+.app-sidebar-backdrop.is-hover-open > .app-sidebar-panel,
+.app-sidebar-backdrop.is-pinned > .app-sidebar-panel {
   pointer-events:auto;
 }
 
