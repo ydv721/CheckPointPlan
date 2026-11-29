@@ -24,7 +24,7 @@ function escapeHtml(value: string) {
     .replace(/'/g, "&#39;");
 }
 
-function normalizeCodeLanguage(value: string) {
+export function normalizeCodeLanguage(value: string) {
   return CODE_LANGUAGES.some(language => language.value === value)
     ? value
     : "plaintext";
@@ -112,7 +112,7 @@ export function highlightCodeBlocks(editor: HTMLElement) {
   });
 }
 
-function normalizeMarkdownColor(value: string) {
+export function normalizeMarkdownColor(value: string) {
   const color = value.trim().toLowerCase();
   if (/^#[0-9a-f]{6}$/.test(color)) return color;
   const rgb = color.match(/^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})(?:\s*,\s*(?:0|1|0?\.\d+))?\s*\)$/);
@@ -123,7 +123,7 @@ function normalizeMarkdownColor(value: string) {
 }
 
 
-function safeMarkdownHref(value: string) {
+export function safeMarkdownHref(value: string) {
   const href = value.trim();
   if (/^(https?:\/\/|mailto:)/i.test(href) || href.startsWith("/") || href.startsWith("#")) {
     return href;
