@@ -13070,3 +13070,29 @@ button.checkpoint-header-brand {
     aspect-ratio: auto !important;
   }
 }
+
+/* FINAL SHARED SIZE: DAY and MONTH spreads use identical outer dimensions. */
+@media (min-width: 781px) {
+  .app-shell.planner-view {
+    --checkpoint-spread-width: min(
+      var(--checkpoint-spread-max-width),
+      calc(100vw - 64px),
+      calc(141.9dvh - 140px)
+    );
+  }
+
+  .workspace-canvas > .planner-spread.book-frame.day-book-frame,
+  .workspace-canvas > .planner-spread.book-frame.month-book-frame {
+    width: var(--checkpoint-spread-width) !important;
+    min-width: 0 !important;
+    max-width: var(--checkpoint-spread-max-width) !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    aspect-ratio: var(--checkpoint-spread-ratio) !important;
+    flex: 0 1 var(--checkpoint-spread-width) !important;
+    align-self: center !important;
+    margin: auto !important;
+    box-sizing: border-box !important;
+  }
+}
