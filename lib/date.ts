@@ -9,17 +9,18 @@ export function getLocalDateString(date = new Date()): string {
 }
 
 export function formatDateLabel(value: string, invalidFallback = value): string {
-  const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(value);
-  const date = dateOnly
-    ? (() => {
-        const [year, month, day] = value.split("-").map(Number);
-        return new Date(year, month - 1, day);
-      })()
+  const dateParts = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const date = dateParts
+    ? new Date(Number(dateParts[1]), Number(dateParts[2]) - 1, Number(dateParts[3]))
     : new Date(value);
 
   if (Number.isNaN(date.getTime())) return invalidFallback;
 
-  return `${date.getFullYear()} ${date.getMonth() + 1} ${date.getDate()} ${WEEKDAYS[date.getDay()]}`;
+  const year = dateParts ? Number(dateParts[1]) : date.getFullYear();
+  const month = dateParts ? Number(dateParts[2]) : date.getMonth() + 1;
+  const day = dateParts ? Number(dateParts[3]) : date.getDate();
+
+  return `${year} ${month} ${day} ${WEEKDAYS[date.getDay()]}`;
 }
 
 export function shiftDate(value: string, amount: number): string {
