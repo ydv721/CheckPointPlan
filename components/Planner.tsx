@@ -29,13 +29,6 @@ const NOTEBOOK_LABELS:Record<NotebookType,string>={planner:"플래너","study-no
 const DEFAULT_NOTEBOOK_THEME:ThemeName="blue";
 const DEFAULT_NOTEBOOK_CUSTOM_COLOR="#8b9ec4";
 
-type NotebookCoverSettings = {
-  notebook_id:string;
-  theme:string;
-  custom_color:string;
-  cover:unknown;
-  updated_at?:string;
-};
 function parseMonthEntries(raw: unknown): Record<string, MonthEntry> {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
   const result: Record<string, MonthEntry> = {};
