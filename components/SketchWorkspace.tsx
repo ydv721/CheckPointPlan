@@ -1,7 +1,5 @@
 "use client";
 
-import { clamp, createId } from "@/lib/utils";
-
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import {
   ArrowLeft, Brush, Check, Download, Eraser, Eye, EyeOff, Layers3,
@@ -9,6 +7,7 @@ import {
   Redo2, RotateCw, Save, Trash2, Undo2, ZoomIn, ZoomOut
 } from "lucide-react";
 import AppSidebar from "@/components/AppSidebar";
+import { clamp, createId } from "@/lib/utils";
 import type { ThemeName } from "@/lib/types";
 
 export type SketchPoint = { x: number; y: number; pressure?: number };
