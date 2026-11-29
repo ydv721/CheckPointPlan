@@ -346,7 +346,7 @@ export default function AppSidebar({
                 className="app-sidebar-pin"
                 aria-label={pinned ? "사이드바 고정 해제" : "사이드바 고정"}
                 aria-pressed={pinned}
-                title={pinned ? "고정 해제" : "사이드바 고정"}
+                title={pinned ? "사이드바 고정 해제" : "사이드바 고정"}
                 onClick={togglePinned}
               >
                 <svg
