@@ -9,9 +9,7 @@ import AppSidebar, { type SidebarFolder, type SidebarNotebook } from "@/componen
 import SiteHeader from "@/components/SiteHeader";
 import PlannerSpread from "@/components/PlannerSpread";
 import SketchWorkspace, { createEmptySketchDocument, type SketchDocument } from "@/components/SketchWorkspace";
-import {
-  highlightCodeBlocks, htmlToMarkdown, markdownToHtml
-} from "@/components/MarkdownDiary";
+import { highlightCodeBlocks, htmlToMarkdown, markdownToHtml } from "@/lib/markdown";
 import type { ThemeName } from "@/lib/types";
 import { createId, formatDateLabel, getLocalDateString, shiftLocalDate } from "@/lib/utils";
 
