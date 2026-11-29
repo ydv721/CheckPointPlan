@@ -645,7 +645,7 @@ export default function Planner() {
         <div className="delete-account-icon"><Trash2 size={22}/></div>
         <div className="eyebrow">ACCOUNT DELETION</div>
         <h2 id="delete-account-title">회원 탈퇴</h2>
-        <p>회원 탈퇴를 진행하면 계정과 저장된 플래너 내용, 표지 이미지가 영구적으로 삭제됩니다. 삭제한 정보는 복구할 수 없습니다.</p>
+        <p>회원 탈퇴를 진행하면 계정과 저장된 다이어리가 영구적으로 삭제됩니다. 삭제한 정보는 복구할 수 없습니다.</p>
         <label className="delete-confirm-label">확인을 위해 로그인한 이메일 주소를 입력해 주세요.
           <input type="email" autoComplete="off" value={deleteEmail} onChange={e=>setDeleteEmail(e.target.value)} placeholder="로그인한 이메일 주소"/>
         </label>
