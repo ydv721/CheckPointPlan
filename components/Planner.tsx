@@ -1,7 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ChangeEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { User } from "@supabase/supabase-js";
+import {
+  CalendarDays, Check, ChevronLeft, ChevronRight, Plus, Star, Trash2, X, Search, CircleHelp
+} from "lucide-react";
+import AuthScreen from "@/components/AuthScreen";
+import CoverPage from "@/components/CoverPage";
+import Timetable from "@/components/Timetable";
 import AppSidebar from "@/components/AppSidebar";
 import SiteHeader from "@/components/SiteHeader";
 import PlannerSpread from "@/components/PlannerSpread";
@@ -9,66 +15,17 @@ import NotebookTypeSelection, { type NotebookType } from "@/components/NotebookT
 import NotebookLibrary, { type NotebookFolder, type NotebookRecord } from "@/components/NotebookLibrary";
 import MarkdownDiary from "@/components/MarkdownDiary";
 import PictureDiary from "@/components/PictureDiary";
-import {
-  BookOpen, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight,
-  Expand, ImagePlus, Plus, RotateCw, Star,
-  Sparkles, Trash2, X, Search, CircleHelp
-} from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { formatDateLabel, getLocalDateString } from "@/lib/date";
+import { createId } from "@/lib/utils";
+import { isCoverBrandSlogan, sanitizeHex, setOpacity } from "@/lib/cover";
+import { EMOJI_CATEGORIES, EMOJI_SEARCH_TERMS } from "@/lib/emoji";
 import { defaultCover, emptyEntry, themes, type Cover, type CoverItem, type CoverPattern, type Entry, type FocusItem, type MonthEntry, type ThemeName, type Todo, type TodoStatus } from "@/lib/types";
 
-const HOURS = [...Array.from({ length: 18 }, (_, i) => i + 6), 0, 1, 2, 3, 4, 5];
-const TIMES = ["00", "10", "20", "30", "40", "50"];
 const PENS = ["#F4B8CA", "#F6E39A", "#CDE7B8", "#B9D8F4", "#CDBDEB"];
-const COVER_PATTERNS: {value:CoverPattern;label:string}[] = [
-  {value:"none",label:"없음"},
-  {value:"grid",label:"모눈"},
-  {value:"dots",label:"도트"},
-  {value:"stripes",label:"스트라이프"},
-  {value:"polaroid",label:"폴라로이드"}
-];
-const DAYS = ["일", "월", "화", "수", "목", "금", "토"];
-const makeEmojiItems = (value: string) => value.split(" ");
-const EMOJI_CATEGORIES: { id: string; label: string; icon: string; items: string[] }[] = [
-  { id: "smileys", label: "웃는 얼굴 및 감정", icon: "😀", items: makeEmojiItems("😀 😃 😄 😁 😆 😅 😂 🤣 🥲 ☺️ 😊 😇 🙂 🙃 😉 😌 😍 🥰 😘 😗 😙 😚 😋 😛 😜 🤪 😝 🤑 🤗 🤭 🫢 🫣 🤫 🤔 🫡 🤐 🤨 😐 😑 😶 🫥 😏 😒 🙄 😬 🤥 😴 🥱 😪 🥴 🤤 😷 🤒 🤕 🤢 🤮 🥵 🥶 🥳 🥸 😎 🤓 🧐 😕 🫤 😟 🙁 ☹️ 😮 😯 😲 😳 🥺 😦 😧 😨 😰 😥 😢 😭 😱 😖 😣 😞 😓 😩 😫 😤 😡 😠 🤬 🥹 🫠 🫨") },
-  { id: "people", label: "사람 및 신체", icon: "👋", items: makeEmojiItems("👋 🤚 🖐️ ✋ 🖖 🫱 🫲 🫳 🫴 👌 🤌 🤏 ✌️ 🤞 🫰 🤟 🤘 🤙 👈 👉 👆 👇 ☝️ 👍 👎 ✊ 👊 🤛 🤜 👏 🙌 🫶 🤝 🙏 ✍️ 💅 🤳 💪 🦾 🦿 🦵 🦶 👂 👃 🧠 👀 👁️ 👄 🫦 👶 🧒 👦 👧 🧑 👨 👩 🧓 👴 👵 🙋 🙆 🙅 💁 🙇 🧏 💃 🕺 🧍 🧎 🧘 🛌") },
-  { id: "animals", label: "동물 및 자연", icon: "🐻", items: makeEmojiItems("🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐻‍❄️ 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🙈 🙉 🙊 🐔 🐧 🐦 🐤 🐣 🦆 🦉 🦄 🐝 🦋 🐌 🐞 🐢 🐍 🦎 🐙 🦑 🦀 🐠 🐟 🐬 🐳 🦈 🐊 🦖 🦕 🐘 🦒 🦓 🦍 🦧 🐪 🐫 🦙 🐐 🐑 🐎 🐖 🐄 🐕 🐈 🐓 🦃 🦚 🦜 🦢 🪿 🦩 🦔 🐿️ 🦦 🦥 🦨 🦡 🦫 🦝 🦛 🦏 🐇 🐁 🐀 🦇 🐺 🦌 🦬 🦣 🌵 🎄 🌲 🌳 🌴 🪴 🌱 🌿 ☘️ 🍀 🍁 🍂 🍃 🌷 🌸 🌹 🌺 🌻 🌼 🌾 💐 🪷 🪻 🌞 🌝 🌛 🌜 🌙 ⭐ 🌟 ☀️ 🌤️ ⛅ 🌈 ☁️ ⛈️ 🌧️ ❄️ ☃️ 🌊 🔥") },
-  { id: "food", label: "음식 및 음료", icon: "🍕", items: makeEmojiItems("🍏 🍎 🍐 🍊 🍋 🍌 🍉 🍇 🍓 🫐 🍈 🍒 🍑 🥭 🍍 🥥 🥝 🍅 🫒 🥑 🍆 🥔 🥕 🌽 🌶️ 🫑 🥒 🥬 🥦 🧄 🧅 🍄 🥜 🌰 🍞 🥐 🥖 🫓 🥨 🥯 🥞 🧇 🧀 🍖 🍗 🥩 🥓 🍔 🍟 🍕 🌭 🥪 🌮 🌯 🫔 🥙 🧆 🍝 🍜 🍲 🍛 🍣 🍱 🥟 🍤 🍙 🍚 🍘 🍥 🥠 🥮 🍢 🍡 🍧 🍨 🍦 🥧 🧁 🍰 🎂 🍮 🍭 🍬 🍫 🍿 🍩 🍪 🥛 🧋 ☕ 🍵 🧃 🥤 🧊 🍶 🍺 🥂 🍷") },
-  { id: "travel", label: "여행 및 장소", icon: "🚗", items: makeEmojiItems("🚗 🚕 🚙 🚌 🚎 🏎️ 🚓 🚑 🚒 🚐 🛻 🚚 🚛 🚜 🛵 🏍️ 🚲 🛴 🛹 🛼 🚂 🚆 🚄 🚅 🚇 🚊 🚉 ✈️ 🛫 🛬 🛩️ 🚁 🚀 🛸 ⛵ 🚤 🛥️ 🛳️ 🚢 🗺️ 🗽 🗼 🏰 🏯 🏝️ 🏖️ 🏜️ 🏕️ ⛺ 🏠 🏡 🏘️ 🏢 🏙️ 🌃 🌉 🌌 🌠 🌋 ⛰️ 🏔️ 🗻 🏞️ 🌅 🌄 ⛲ ⛪ 🕌 🛕 🕍 🏛️ 🏟️ 🏗️ 🧭 🧳 🛎️") },
-  { id: "activities", label: "활동 및 취미", icon: "⚽", items: makeEmojiItems("⚽ 🏀 🏈 ⚾ 🥎 🎾 🏐 🏉 🥏 🎱 🪀 🏓 🏸 🏒 🏑 🥍 🏏 🪃 🥅 ⛳ 🪁 🏹 🎣 🤿 🥊 🥋 🎽 🛹 🛼 ⛸️ 🥌 🎿 ⛷️ 🏂 🪂 🏋️ 🤼 🤸 ⛹️ 🤺 🏇 🧘 🏄 🏊 🚣 🧗 🚴 🚵 🏆 🥇 🥈 🥉 🏅 🎖️ 🎗️ 🎫 🎟️ 🎪 🎭 🎨 🎬 🎤 🎧 🎼 🎹 🥁 🎷 🎺 🎸 🪕 🎻 🎲 ♟️ 🎯 🎳 🎮 🕹️ 🎰 🧩 🪅 🎉 🎊 🎈 🎁 🪄 🪩") },
-  { id: "objects", label: "사물 및 문구", icon: "💡", items: makeEmojiItems("💡 🔦 🕯️ 🪔 🧯 🛢️ 💸 💵 💴 💶 💷 💰 💳 💎 ⚖️ 🔧 🔨 ⚒️ 🛠️ ⛏️ 🪚 🔩 ⚙️ 🧰 🧲 🔬 🔭 🧪 🧫 🧬 💊 💉 🩹 🩺 🧻 🚽 🚿 🛁 🧼 🪥 🧴 🛒 🎁 🎈 🎀 🪄 🪅 🎊 🎉 🪩 🧸 🪆 🪡 🧵 🧶 📌 📍 📎 🖇️ 📏 📐 ✂️ 🖊️ 🖋️ ✒️ 📝 📚 📖 📓 📔 📒 📕 📗 📘 📙 📦 📫 📮 📧 ✉️ 💌 🗓️ 📅 📆 🗂️ 📂 📁 💻 🖥️ ⌨️ 🖱️ 🖨️ 📱 📷 📸 🎥 📺 📻 🔋 🔌 ⏰ ⌚ 🕰️ 🪞 🛏️ 🪑 🛋️ 🚪 🪟") },
-  { id: "symbols", label: "기호", icon: "❤️", items: makeEmojiItems("❤️ 🩷 🧡 💛 💚 💙 🩵 💜 🖤 🤍 🤎 💔 ❤️‍🔥 ❤️‍🩹 💕 💞 💓 💗 💖 💘 💝 💟 ❣️ 💢 💥 💫 💦 💨 💤 💬 🗯️ 💭 ♨️ 💯 🔥 ✨ ⭐ 🌟 ⚡ ☀️ 🌙 ☁️ 🌈 ☔ ❄️ ☃️ ⚠️ 🚫 ⛔ ✅ ❌ ❎ ➕ ➖ ➗ ✖️ ♾️ 💠 🔰 🔱 ♻️ 🔆 🔅 🔔 🔕 🔒 🔓 🔑 🗝️ ♠️ ♥️ ♦️ ♣️ 🃏 🎴 🀄 🔴 🟠 🟡 🟢 🔵 🟣 ⚫ ⚪ 🟤 🟥 🟧 🟨 🟩 🟦 🟪 ⬛ ⬜ ◼️ ◻️ 🔶 🔷 🔸 🔹") },
-  { id: "flags", label: "깃발", icon: "🏳️", items: makeEmojiItems("🏁 🚩 🎌 🏴 🏳️ 🏳️‍🌈 🏳️‍⚧️ 🏴‍☠️ 🇰🇷 🇯🇵 🇺🇸 🇬🇧 🇫🇷 🇩🇪 🇮🇹 🇪🇸 🇨🇦 🇦🇺 🇳🇿 🇨🇳 🇹🇼 🇭🇰 🇸🇬 🇹🇭 🇻🇳 🇵🇭 🇮🇩 🇲🇾 🇮🇳 🇧🇷 🇲🇽 🇦🇷 🇨🇭 🇳🇱 🇸🇪 🇳🇴 🇩🇰 🇫🇮 🇺🇦 🇺🇳") }
-];
-const EMOJI_SEARCH_TERMS: Record<string, string> = {
-  "😀":"웃음 웃는 얼굴 smile happy", "😂":"폭소 웃음 눈물 joy laugh", "🤣":"웃음 배꼽 laugh", "🥹":"감동 눈물 감정 touched", "🥰":"사랑 하트 love", "😍":"하트 눈 사랑 love", "😘":"키스 kiss", "🥺":"부탁 귀여움 눈물 please", "😎":"선글라스 멋짐 cool", "🤔":"생각 고민 think", "😭":"울음 눈물 cry", "😴":"잠 졸림 sleep", "🥳":"파티 축하 party", "🫠":"녹는 얼굴 melting",
-  "👋":"손 인사 안녕 hello wave", "👍":"엄지 좋아요 good", "👎":"싫어요 엄지 bad", "👏":"박수 clap", "🙏":"기도 감사 부탁 thanks", "🫶":"하트 손 사랑 heart", "💪":"근육 힘 강함 strong", "💅":"네일 손톱 nail",
-  "🐶":"강아지 개 dog puppy", "🐱":"고양이 cat 야옹", "🐰":"토끼 rabbit bunny", "🐻":"곰 bear", "🐼":"판다 panda", "🦊":"여우 fox", "🐸":"개구리 frog", "🐣":"병아리 chick", "🦋":"나비 butterfly", "🐝":"벌 bee", "🐾":"발자국 paw",
-  "🌸":"벚꽃 꽃 cherry blossom", "🌷":"튤립 꽃 tulip", "🌹":"장미 꽃 rose", "🌻":"해바라기 꽃 sunflower", "🌼":"데이지 꽃 daisy", "🍀":"네잎클로버 행운 clover lucky", "🌈":"무지개 rainbow", "⭐":"별 star", "✨":"반짝 반짝임 sparkle", "☁️":"구름 cloud", "🌙":"달 moon", "☀️":"해 태양 sun",
-  "🍓":"딸기 strawberry", "🍒":"체리 cherry", "🍑":"복숭아 peach", "🍉":"수박 watermelon", "🍰":"케이크 cake", "🧁":"컵케이크 cupcake", "🍡":"경단 당고 dango", "🍩":"도넛 donut", "🍪":"쿠키 cookie", "🍕":"피자 pizza", "🍔":"햄버거 burger", "☕":"커피 coffee", "🧋":"버블티 bubble tea",
-  "🎀":"리본 ribbon", "💌":"편지 love letter", "📖":"책 book", "📚":"책 책장 books", "🎧":"헤드폰 음악 music", "🎮":"게임 game", "📷":"카메라 camera", "🚗":"자동차 차 car", "✈️":"비행기 여행 airplane", "⚽":"축구 football soccer", "🏀":"농구 basketball", "🎨":"그림 미술 art", "🎵":"음표 음악 music", "🪄":"마법 magic"
-};
-
-const today = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-};
-const uid = () => globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 const NOTEBOOK_LABELS:Record<NotebookType,string>={planner:"플래너","study-notes":"필기 다이어리",diary:"그림일기",checklist:"체크리스트","free-notes":"프리 노트"};
 const DEFAULT_NOTEBOOK_THEME:ThemeName="blue";
 const DEFAULT_NOTEBOOK_CUSTOM_COLOR="#8b9ec4";
-
-type NotebookCoverSettings = {
-  notebook_id:string;
-  theme:string;
-  custom_color:string;
-  cover:unknown;
-  updated_at?:string;
-};
-const dateView = (date: string) => {
-  const [y,m,d] = date.split("-").map(Number);
-  return `${y} ${m} ${d} ${DAYS[new Date(y,m-1,d).getDay()]}`;
-};
 
 function parseMonthEntries(raw: unknown): Record<string, MonthEntry> {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
@@ -93,15 +50,10 @@ function parseMonthMemos(raw: unknown): Record<string, string> {
       .map(([key, value]) => [key, (value as string).slice(0, 3000)])
   );
 }
-const sanitizeHex = (s: string) => /^#[0-9a-fA-F]{6}$/.test(s) ? s : "#8b9ec4";
-const isCoverBrandSlogan = (item: CoverItem) =>
-  item.kind === "text" &&
-  item.value.trim().replace(/[.!?]+$/, "").replace(/\s+/g, " ").toUpperCase() === "YOUR PACE, YOUR CHECKPOINT";
-
 function parseFocusItems(raw: unknown): FocusItem[] {
   const makeBlankRows = (items: FocusItem[]) => {
     const rows = items.slice(0, 30);
-    while (rows.length < 5) rows.push({ id: uid(), text: "", checked: false });
+    while (rows.length < 5) rows.push({ id: createId(), text: "", checked: false });
     return rows;
   };
   if (typeof raw !== "string" || !raw.trim()) return makeBlankRows([]);
@@ -109,18 +61,18 @@ function parseFocusItems(raw: unknown): FocusItem[] {
     const parsed: unknown = JSON.parse(raw);
     if (Array.isArray(parsed)) {
       const rows = parsed.flatMap((item, index): FocusItem[] => {
-        if (typeof item === "string") return [{ id: uid(), text: item, checked: false }];
+        if (typeof item === "string") return [{ id: createId(), text: item, checked: false }];
         if (!item || typeof item !== "object") return [];
         const value = item as Partial<FocusItem>;
         if (typeof value.text !== "string") return [];
-        return [{ id: typeof value.id === "string" && value.id ? value.id : `focus-${index + 1}-${uid()}`, text: value.text, checked: value.checked === true }];
+        return [{ id: typeof value.id === "string" && value.id ? value.id : `focus-${index + 1}-${createId()}`, text: value.text, checked: value.checked === true }];
       });
       return makeBlankRows(rows);
     }
   } catch {
     // Older planner entries contain plain text rather than a JSON list.
   }
-  const legacyRows = raw.split(/\r?\n/).filter(line => line.trim()).map(text => ({ id: uid(), text, checked: false }));
+  const legacyRows = raw.split(/\r?\n/).filter(line => line.trim()).map(text => ({ id: createId(), text, checked: false }));
   return makeBlankRows(legacyRows);
 }
 
@@ -142,408 +94,8 @@ function parseFreeNote(raw: unknown): string {
   }
   return raw.replace(/^\s*[-•]\s?/gm, "");
 }
-const setOpacity = (hex: string, opacity: number) => {
-  const a = sanitizeHex(hex);
-  const r=parseInt(a.slice(1,3),16),g=parseInt(a.slice(3,5),16),b=parseInt(a.slice(5,7),16);
-  return `rgba(${r},${g},${b},${opacity})`;
-};
-
 function AppIcon() {
   return <span className="brand-icon"><Check size={18} strokeWidth={3}/></span>;
-}
-
-function AuthBookCover() {
-  return (
-    <img
-      src="/checkpoint-study-planner-cover.avif"
-      alt="CHECKPOINT STUDY PLANNER 표지"
-      draggable={false}
-      style={{
-        display: "block",
-        width: "100%",
-        height: "100%",
-        objectFit: "contain",
-        objectPosition: "center",
-      }}
-    />
-  );
-}
-
-function AuthScreen({ onUser }: { onUser: (u: User) => void }) {
-  const [mode,setMode]=useState<"login"|"signup">("login");
-  const [email,setEmail]=useState("");
-  const [password,setPassword]=useState("");
-  const [busy,setBusy]=useState(false);
-  const [message,setMessage]=useState("");
-  const client=supabase();
-  const selectAuthMode=(nextMode:"login"|"signup")=>{
-    setMode(nextMode);
-    setMessage("");
-  };
-  async function submit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if(!client) return;
-    setBusy(true); setMessage("");
-    try {
-      if(mode==="signup") {
-        const {data,error}=await client.auth.signUp({email:email.trim(),password,options:{emailRedirectTo:"https://checkpoint-plan.vercel.app/email-confirmed"}});
-        if(error) throw error;
-        if(data.session?.user) onUser(data.session.user);
-        else setMessage("인증 메일을 보냈습니다. 받은편지함에서 이메일 인증을 완료한 후 로그인해 주세요.");
-      } else {
-        const {data,error}=await client.auth.signInWithPassword({email:email.trim(),password});
-        if(error) throw error;
-        if(data.user) onUser(data.user);
-      }
-    } catch(err) {
-      setMessage(err instanceof Error ? "로그인 중 문제가 발생했습니다: " + err.message : "로그인 중 문제가 발생했습니다.");
-    } finally {setBusy(false);}
-  }
-  return <div className="auth-page">
-    <SiteHeader />
-    <div className="auth-wrap">
-    <div className="auth-left">
-      <div className="auth-book">
-        <AuthBookCover/>
-      </div>
-    </div>
-    <div className="auth-right">
-      <div className="auth-card">
-      <div className="eyebrow">WELCOME TO YOUR SPACE</div>
-      <h2>{mode==="login"?"다시 시작하는 오늘":"나만의 플래너 시작하기"}</h2>
-      <p className="sub">하루를 가볍게 기록해 보세요.</p>
-      {!client ? <div className="alert error">Supabase 연결 정보가 없습니다. <code>.env.local</code> 파일에 환경변수를 설정해 주세요.</div> : null}
-      <form onSubmit={submit} className="auth-form">
-        <label>이메일<input type="email" autoComplete="email" placeholder="name@example.com" value={email} onChange={e=>setEmail(e.target.value)} required/></label>
-        <label>비밀번호<input type="password" placeholder="6자 이상 입력해 주세요." autoComplete={mode==="login"?"current-password":"new-password"} minLength={6} value={password} onChange={e=>setPassword(e.target.value)} required/></label>
-        {message&&<div className="alert" role="status">{message}</div>}
-        <button disabled={busy||!client} className="primary-btn auth-submit" type="submit">{busy?"처리 중입니다...":mode==="login"?"로그인":"회원가입"}</button>
-      </form>
-      <div className="auth-switch">{mode==="login"?"아직 계정이 없으신가요?":"이미 계정이 있으신가요?"}
-        <button type="button" onClick={()=>selectAuthMode(mode==="login"?"signup":"login")}>{mode==="login"?"회원가입":"로그인"}</button>
-      </div>
-      <div className="auth-footnote"><Sparkles size={14}/> 매일 완벽하지 않아도 괜찮아요. 멈췄던 곳에서 언제든 다시 시작할 수 있어요.</div>
-    </div></div>
-    </div>
-  </div>;
-}
-
-function Timetable({ value, onChange, highlighter, tool }: {
-  value: Record<string,string>; onChange:(v:Record<string,string>)=>void;
-  highlighter:string; tool:"paint"|"erase";
-}) {
-  const drawing=useRef(false);
-  const eraseCurrent=useRef(false);
-  const valueRef=useRef(value);
-  useEffect(()=>{valueRef.current=value;},[value]);
-  const apply=useCallback((key:string,erase:boolean)=>{
-    const next=Object.fromEntries(Object.entries({...valueRef.current,[key]:erase?"":highlighter}).filter(([,c])=>!!c));
-    valueRef.current=next;
-    onChange(next);
-  },[highlighter,onChange]);
-  const start=(key:string,e:ReactPointerEvent<HTMLButtonElement>)=>{
-    e.preventDefault(); drawing.current=true;
-    eraseCurrent.current=tool==="erase"||valueRef.current[key]===highlighter;
-    apply(key,eraseCurrent.current);
-  };
-  const over=(key:string)=>{if(drawing.current)apply(key,eraseCurrent.current);};
-  useEffect(()=>{
-    const stop=()=>{drawing.current=false;};
-    window.addEventListener("pointerup",stop);window.addEventListener("pointercancel",stop);
-    return()=>{window.removeEventListener("pointerup",stop);window.removeEventListener("pointercancel",stop);};
-  },[]);
-  return <div className="time-grid-wrap"><div className="time-table" aria-label="시간표: 누르거나 드래그하여 색칠할 수 있습니다.">
-    <div className="time-head">시</div>{TIMES.map(m=><div className="time-head" key={m}>{m}</div>)}
-    {HOURS.map((h,row)=><div className="time-row" key={`r-${row}`}>
-      <div className="time-hour">{String(h).padStart(2,"0")}</div>
-      {TIMES.map((m,col)=>{
-        const key=`${row}-${col}`;const color=value[key];
-        return <button key={key} type="button" className="time-cell" aria-label={`${String(h).padStart(2,"0")}:${m} ${color?"색칠됨":"비어 있음"}`}
-          aria-pressed={Boolean(color)} style={{background:color||undefined}} onPointerDown={e=>start(key,e)} onPointerEnter={()=>over(key)} />;
-      })}
-    </div>)}
-  </div></div>;
-}
-
-function CoverPage({cover,setCover,theme,handleUpload,photoUrls}: {
-  cover:Cover;setCover:React.Dispatch<React.SetStateAction<Cover>>;
-  theme:ThemeName;handleUpload:(file:File,asBackground?:boolean)=>Promise<void>;photoUrls:Record<string,string>;
-}) {
-  const fileInput=useRef<HTMLInputElement>(null);
-  const backgroundInput=useRef<HTMLInputElement>(null);
-  const [patternMenuOpen,setPatternMenuOpen]=useState(false);
-  const [emojiCategory,setEmojiCategory]=useState("smileys");
-  const [emojiSearch,setEmojiSearch]=useState("");
-  const [recentEmojis,setRecentEmojis]=useState<string[]>([]);
-  const backgroundPanRef=useRef<{pointerId:number;startX:number;startY:number;originX:number;originY:number;overflowX:number;overflowY:number}|null>(null);
-  const activePattern:CoverPattern=cover.backgroundPattern??"grid";
-  const patternColor=cover.patternColor||(theme==="white"?"#788393":theme==="black"?"#A9B4D5":"#FFFFFF");
-  const patternLabel=COVER_PATTERNS.find(pattern=>pattern.value===activePattern)?.label??"모눈";
-  type CoverInteraction =
-    | {kind:"move";id:string;startX:number;startY:number;originX:number;originY:number;w:number;h:number}
-    | {kind:"rotate";id:string;centerX:number;centerY:number;startAngle:number;originRotation:number}
-    | {kind:"resize";id:string;centerX:number;centerY:number;startDistance:number;originSize:number;originWidth:number;originHeight:number};
-  const [selectedItemId,setSelectedItemId]=useState<string|null>(null);
-  const interactionRef=useRef<CoverInteraction|null>(null);
-  const clamp=(value:number,min:number,max:number)=>Math.min(max,Math.max(min,value));
-
-  function startBackgroundPan(e:ReactPointerEvent<HTMLImageElement>) {
-    const image=e.currentTarget;
-    if(!image.naturalWidth||!image.naturalHeight)return;
-    const rect=image.getBoundingClientRect();
-    const scale=Math.max(rect.width/image.naturalWidth,rect.height/image.naturalHeight);
-    const overflowX=Math.max(0,image.naturalWidth*scale-rect.width);
-    const overflowY=Math.max(0,image.naturalHeight*scale-rect.height);
-    if(overflowX<1&&overflowY<1)return;
-    e.preventDefault();
-    backgroundPanRef.current={
-      pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,
-      originX:cover.backgroundPositionX??50,originY:cover.backgroundPositionY??50,
-      overflowX,overflowY
-    };
-    image.setPointerCapture(e.pointerId);
-  }
-  function moveBackgroundPan(e:ReactPointerEvent<HTMLImageElement>) {
-    const active=backgroundPanRef.current;
-    if(!active||active.pointerId!==e.pointerId)return;
-    const backgroundPositionX=active.overflowX>0
-      ?clamp(active.originX-(e.clientX-active.startX)/active.overflowX*100,0,100)
-      :active.originX;
-    const backgroundPositionY=active.overflowY>0
-      ?clamp(active.originY-(e.clientY-active.startY)/active.overflowY*100,0,100)
-      :active.originY;
-    setCover(c=>({...c,backgroundPositionX,backgroundPositionY}));
-  }
-  function finishBackgroundPan(e:ReactPointerEvent<HTMLImageElement>) {
-    if(backgroundPanRef.current?.pointerId===e.pointerId)backgroundPanRef.current=null;
-  }
-
-  function addSticker(s:string) {
-    const item:CoverItem={id:uid(),kind:"sticker",value:s,x:50,y:50,size:60,rotation:0};
-    setCover(c=>({...c,items:[...c.items,item]}));
-    setSelectedItemId(item.id);
-  }
-  function selectEmoji(emoji:string) {
-    addSticker(emoji);
-    setRecentEmojis(current=>[emoji,...current.filter(value=>value!==emoji)].slice(0,32));
-  }
-  const normalizedEmojiSearch=emojiSearch.trim().toLocaleLowerCase();
-  const activeEmojiCategory=EMOJI_CATEGORIES.find(category=>category.id===emojiCategory);
-  const visibleEmojiItems=normalizedEmojiSearch
-    ?Array.from(new Set(EMOJI_CATEGORIES.flatMap(category=>category.items.filter(emoji=>
-      category.label.toLocaleLowerCase().includes(normalizedEmojiSearch)||
-      (EMOJI_SEARCH_TERMS[emoji]??"").toLocaleLowerCase().includes(normalizedEmojiSearch)||
-      emoji.includes(emojiSearch.trim())
-    ))))
-    :emojiCategory==="recent"
-      ?recentEmojis
-      :activeEmojiCategory?.items??[];
-  function addText() {
-    const item:CoverItem={id:uid(),kind:"text",value:"새 텍스트",x:50,y:58,size:16,rotation:0,width:76,height:20};
-    setCover(c=>({...c,items:[...c.items,item]}));
-    setSelectedItemId(item.id);
-  }
-  function pointerDown(e:ReactPointerEvent<HTMLElement>,item:CoverItem) {
-    if((e.target as HTMLElement).closest(".cover-object-handle"))return;
-    const stage=e.currentTarget.closest(".cover-art") as HTMLElement|null;
-    const p=stage?.getBoundingClientRect();if(!p)return;
-    setSelectedItemId(item.id);
-    interactionRef.current={kind:"move",id:item.id,startX:e.clientX,startY:e.clientY,originX:item.x,originY:item.y,w:p.width,h:p.height};
-    e.currentTarget.setPointerCapture(e.pointerId);
-  }
-  function startRotate(e:ReactPointerEvent<HTMLButtonElement>,item:CoverItem) {
-    e.preventDefault();e.stopPropagation();
-    const object=e.currentTarget.parentElement;
-    const rect=object?.getBoundingClientRect();if(!rect)return;
-    const centerX=rect.left+rect.width/2;
-    const centerY=rect.top+rect.height/2;
-    interactionRef.current={
-      kind:"rotate",id:item.id,centerX,centerY,
-      startAngle:Math.atan2(e.clientY-centerY,e.clientX-centerX),
-      originRotation:item.rotation??0
-    };
-    setSelectedItemId(item.id);
-    e.currentTarget.setPointerCapture(e.pointerId);
-  }
-  function startResize(e:ReactPointerEvent<HTMLButtonElement>,item:CoverItem) {
-    e.preventDefault();e.stopPropagation();
-    const object=e.currentTarget.parentElement;
-    const rect=object?.getBoundingClientRect();if(!rect)return;
-    const centerX=rect.left+rect.width/2;
-    const centerY=rect.top+rect.height/2;
-    const startDistance=Math.max(8,Math.hypot(e.clientX-centerX,e.clientY-centerY));
-    interactionRef.current={
-      kind:"resize",id:item.id,centerX,centerY,startDistance,
-      originSize:item.size,originWidth:item.width??76,originHeight:item.height??20
-    };
-    setSelectedItemId(item.id);
-    e.currentTarget.setPointerCapture(e.pointerId);
-  }
-  function pointerMove(e:ReactPointerEvent<HTMLElement>) {
-    const active=interactionRef.current;if(!active)return;
-    if(active.kind==="move") {
-      setCover(c=>({...c,items:c.items.map(i=>i.id===active.id?{...i,
-        x:clamp(active.originX+(e.clientX-active.startX)/active.w*100,2,98),
-        y:clamp(active.originY+(e.clientY-active.startY)/active.h*100,2,98)}:i)}));
-      return;
-    }
-    if(active.kind==="rotate") {
-      const angle=Math.atan2(e.clientY-active.centerY,e.clientX-active.centerX);
-      const delta=(angle-active.startAngle)*180/Math.PI;
-      const rotation=((active.originRotation+delta+180)%360+360)%360-180;
-      setCover(c=>({...c,items:c.items.map(i=>i.id===active.id?{...i,rotation}:i)}));
-      return;
-    }
-    const distance=Math.hypot(e.clientX-active.centerX,e.clientY-active.centerY);
-    const ratio=clamp(distance/active.startDistance,.25,3.5);
-    setCover(c=>({...c,items:c.items.map(i=>{
-      if(i.id!==active.id)return i;
-      const size=clamp(active.originSize*ratio,8,180);
-      if(i.kind!=="text")return {...i,size};
-      return {
-        ...i,size,
-        width:clamp(active.originWidth*ratio,12,98),
-        height:clamp(active.originHeight*ratio,8,94)
-      };
-    })}));
-  }
-  function finishInteraction() {
-    interactionRef.current=null;
-  }
-  const updateItem=(id:string,patch:Partial<CoverItem>)=>setCover(c=>({...c,items:c.items.map(item=>item.id===id?{...item,...patch}:item)}));
-  const removeItem=(id:string)=>{setCover(c=>({...c,items:c.items.filter(item=>item.id!==id)}));setSelectedItemId(current=>current===id?null:current);};
-
-  return <PlannerSpread as="section" className="cover-layout">
-    <div className="cover-stage"><div className="spiral-cover">
-      <div className="spiral-binding">{Array.from({length:13},(_,i)=><span key={i}/>)}</div>
-      <div className={`cover-art cover-${theme}`} style={{backgroundColor:cover.backgroundColor||undefined}} onPointerDown={e=>{if(e.target===e.currentTarget)setSelectedItemId(null);}}>
-        {cover.backgroundImage&&photoUrls[cover.backgroundImage]&&<img className="cover-background-image" src={photoUrls[cover.backgroundImage]} alt="" draggable={false} style={{objectPosition:(cover.backgroundPositionX??50)+"% "+(cover.backgroundPositionY??50)+"%"}} onPointerDown={startBackgroundPan} onPointerMove={moveBackgroundPan} onPointerUp={finishBackgroundPan} onPointerCancel={finishBackgroundPan}/>}
-        {activePattern!=="none"&&<div className={`cover-pattern-layer cover-pattern-${activePattern}`} style={{"--pattern-color":patternColor,"--pattern-thickness":(cover.patternThickness??2)+"px","--pattern-preview-thickness":Math.max(1,(cover.patternThickness??2)*0.45)+"px","--pattern-frame-border":(6+(cover.patternThickness??2)*2)+"px","--pattern-frame-bottom":((6+(cover.patternThickness??2)*2)*4.4)+"px","--pattern-preview-frame-border":(3+(cover.patternThickness??2))+"px","--pattern-preview-frame-bottom":(6+(cover.patternThickness??2)*2)+"px"} as CSSProperties} aria-hidden="true"/>}
-        <div className="cover-signature" aria-label="CHECKPOINT — YOUR PACE, YOUR CHECKPOINT">
-          <svg className="cover-signature-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-            <rect x="3.5" y="5" width="21" height="21" rx="6.5" stroke="currentColor" strokeWidth="1.8"/>
-            <path d="m9 15.5 4.1 4 7.4-8" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/>
-            <path d="M26 2.5c.45 1.65 1.1 2.3 2.7 2.75-1.6.45-2.25 1.1-2.7 2.75-.45-1.65-1.1-2.3-2.7-2.75 1.6-.45 2.25-1.1 2.7-2.75Z" fill="currentColor"/>
-          </svg>
-          <span className="cover-signature-text">YOUR PACE, YOUR CHECKPOINT</span>
-        </div>
-        {cover.items.map(item=>{
-          const rotation=Number(item.rotation??0);
-          const safeRotation=Number.isFinite(rotation)?rotation:0;
-          const selected=selectedItemId===item.id;
-          const itemStyle:CSSProperties={
-            left:String(item.x)+"%",top:String(item.y)+"%",fontSize:item.size,
-            transform:"translate(-50%,-50%)",
-            rotate:safeRotation===0?"none":String(safeRotation)+"deg",
-            ...(item.kind==="text"?{width:String(item.width??76)+"%",height:String(item.height??20)+"%",color:item.color||undefined,fontWeight:item.weight??800}:{})
-          };
-          return <div key={item.id}
-            className={"placed-sticker placed-object "+(item.kind==="text"?"placed-text":"placed-decor")+(selected?" is-selected":"")}
-            role="group" tabIndex={0}
-            aria-label={item.kind==="text"?"텍스트":"표지 장식"}
-            style={itemStyle}
-            onPointerDown={e=>pointerDown(e,item)}
-            onPointerMove={pointerMove}
-            onPointerUp={finishInteraction}
-            onPointerCancel={finishInteraction}
-            onFocus={()=>setSelectedItemId(item.id)}>
-            {item.kind==="text"
-              ? <span className="placed-text-content">{item.value}</span>
-              : item.kind==="photo"
-                ? <img src={photoUrls[item.value]||""} alt="표지 장식 사진" draggable={false}/>
-                : <span className="placed-sticker-content">{item.value}</span>}
-            <button type="button" className="cover-object-handle cover-object-delete" aria-label="요소 삭제"
-              onPointerDown={e=>{e.preventDefault();e.stopPropagation();}}
-              onClick={e=>{e.stopPropagation();removeItem(item.id);}}>
-              <Trash2 size={14}/>
-            </button>
-            <button type="button" className="cover-object-handle cover-object-rotate" aria-label="요소 회전"
-              onPointerDown={e=>startRotate(e,item)}>
-              <RotateCw size={14}/>
-            </button>
-            <button type="button" className="cover-object-handle cover-object-resize" aria-label="요소 크기 조절"
-              onPointerDown={e=>startResize(e,item)}>
-              <Expand size={14}/>
-            </button>
-          </div>;
-        })}
-      </div>
-    </div></div>
-    <div className="cover-editor">
-      <div className="cover-editor-section">
-        <div className="cover-editor-section-heading"><span>표지 배경</span></div>
-        <div className="cover-background-options">
-          <label className="cover-color-control cover-background-option"><span>단색 배경</span><input type="color" aria-label="표지 배경 색상" value={cover.backgroundColor||themes[theme].cover} onChange={e=>setCover(c=>({...c,backgroundColor:e.target.value}))}/></label>
-          <div className="cover-pattern-wrap" onBlur={e=>{const next=e.relatedTarget;if(!(next instanceof Node)||!e.currentTarget.contains(next))setPatternMenuOpen(false);}}>
-            <div className="cover-pattern-option cover-background-option">
-              <button type="button" className="cover-pattern-trigger" aria-label="배경 패턴 선택" aria-expanded={patternMenuOpen} onClick={()=>setPatternMenuOpen(open=>!open)}>
-                <span>패턴</span><span className="cover-pattern-value">{patternLabel}</span><ChevronDown size={13}/>
-              </button>
-              <input type="color" aria-label="패턴 색상" value={patternColor} onChange={e=>setCover(c=>({...c,patternColor:e.target.value}))}/>
-            </div>
-            {patternMenuOpen&&<div className="cover-pattern-menu" role="group" aria-label="패턴 종류">
-              {COVER_PATTERNS.map(pattern=><button key={pattern.value} type="button" className="cover-pattern-choice" aria-pressed={activePattern===pattern.value} onClick={()=>{setCover(c=>({...c,backgroundPattern:pattern.value}));setPatternMenuOpen(false);}}>
-                <span className={`cover-pattern-preview cover-pattern-preview-${pattern.value}`} style={{"--pattern-color":patternColor,"--pattern-thickness":(cover.patternThickness??2)+"px","--pattern-preview-thickness":Math.max(1,(cover.patternThickness??2)*0.45)+"px","--pattern-frame-border":(6+(cover.patternThickness??2)*2)+"px","--pattern-frame-bottom":((6+(cover.patternThickness??2)*2)*4.4)+"px","--pattern-preview-frame-border":(3+(cover.patternThickness??2))+"px","--pattern-preview-frame-bottom":(6+(cover.patternThickness??2)*2)+"px"} as CSSProperties} aria-hidden="true"/>
-                <span>{pattern.label}</span>
-                {activePattern===pattern.value&&<Check size={14}/>}
-              </button>)}
-            </div>}
-          </div>
-        </div>
-        <div className="cover-pattern-thickness-row">
-          <label htmlFor="cover-pattern-thickness">패턴 굵기</label>
-          <input id="cover-pattern-thickness" type="range" min={1} max={8} step={1} value={cover.patternThickness??2} disabled={activePattern==="none"} onChange={e=>setCover(c=>({...c,patternThickness:Number(e.target.value)}))}/>
-          <span>{cover.patternThickness??2}</span>
-        </div>
-        <div className="cover-image-actions">
-          <button type="button" className="outline-btn upload-btn" onClick={()=>backgroundInput.current?.click()}><ImagePlus size={16}/> 배경 이미지 업로드</button>
-          {cover.backgroundImage&&<button type="button" className="cover-remove-background" onClick={()=>setCover(c=>({...c,backgroundImage:"",backgroundPositionX:50,backgroundPositionY:50}))}><Trash2 size={14}/> 배경 이미지 제거</button>}
-        </div>
-        <input ref={backgroundInput} className="sr-only" type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>{const f=e.target.files?.[0];if(f)void handleUpload(f,true);e.target.value="";}}/>
-      </div>
-
-      <div className="cover-editor-section">
-        <div className="cover-editor-section-heading"><span>텍스트</span><button type="button" className="cover-add-text" onClick={addText}><Plus size={14}/> 텍스트 추가</button></div>
-        {cover.items.filter(item=>item.kind==="text").map(item=><div className="cover-object-editor" key={item.id}>
-          <div className="cover-text-editor-row">
-            <input aria-label="텍스트 내용" maxLength={75} value={item.value} onChange={e=>updateItem(item.id,{value:e.target.value})}/>
-            <label className="cover-text-color-control" title="텍스트 색상">
-              <input type="color" aria-label="텍스트 색상" value={item.color||themes[theme].coverInk} onChange={e=>updateItem(item.id,{color:e.target.value})}/>
-            </label>
-          </div>
-          <div className="cover-text-weight-row">
-            <span className="cover-text-weight-label">굵기</span>
-            <input type="range" min={400} max={900} step={100} value={item.weight??800} onChange={e=>updateItem(item.id,{weight:Number(e.target.value)})}/>
-            <span>{item.weight??800}</span>
-          </div>
-        </div>)}
-      </div>
-
-      <div className="cover-editor-section cover-sticker-section">
-        <div className="cover-editor-section-heading"><span>스티커</span></div>
-        <button type="button" className="outline-btn upload-btn cover-sticker-upload" onClick={()=>fileInput.current?.click()}><ImagePlus size={17}/> 스티커 이미지 업로드</button>
-        <div className="cover-sticker-picker-anchor">
-          <div className="cover-emoji-picker" role="region" aria-label="이모지 선택기">
-            <div className="cover-emoji-picker-header"><span>이모지 및 기호</span></div>
-            <label className="cover-emoji-search"><Search size={17}/><input autoFocus type="search" value={emojiSearch} onChange={e=>setEmojiSearch(e.target.value)} placeholder="이모지 검색"/></label>
-            <div className="cover-emoji-tabs" role="tablist" aria-label="이모지 카테고리">
-              <button type="button" role="tab" aria-selected={emojiCategory==="recent"} className={emojiCategory==="recent"?"active":""} title="최근 사용" aria-label="최근 사용" onClick={()=>{setEmojiCategory("recent");setEmojiSearch("");}}>🕘</button>
-              {EMOJI_CATEGORIES.map(category=><button key={category.id} type="button" role="tab" aria-selected={emojiCategory===category.id} className={emojiCategory===category.id?"active":""} title={category.label} aria-label={category.label} onClick={()=>{setEmojiCategory(category.id);setEmojiSearch("");}}>{category.icon}</button>)}
-            </div>
-            <div className="cover-emoji-results">
-              <div className="cover-emoji-category-title">{normalizedEmojiSearch?"검색 결과":emojiCategory==="recent"?"최근 사용":activeEmojiCategory?.label??"이모지"}</div>
-              {visibleEmojiItems.length>0?<div className="cover-emoji-grid">
-                {visibleEmojiItems.map((emoji,index)=><button key={`${emoji}-${index}`} type="button" title={EMOJI_SEARCH_TERMS[emoji]??emoji} aria-label={`${emoji} 스티커 추가`} onClick={()=>selectEmoji(emoji)}>{emoji}</button>)}
-              </div>:<div className="cover-emoji-empty">{normalizedEmojiSearch?"검색 결과가 없어.":"아직 사용한 이모지가 없습니다."}</div>}
-            </div>
-          </div>
-        </div>
-        <input ref={fileInput} className="sr-only" type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={e=>{const f=e.target.files?.[0];if(f)void handleUpload(f);e.target.value="";}}/>
-      </div>
-
-
-    </div>
-  </PlannerSpread>;
 }
 
 export default function Planner() {
@@ -564,7 +116,7 @@ export default function Planner() {
   const authenticatedUser=useRef<User|null>(null);
   const [view,setView]=useState<"planner"|"cover">("planner");
   const [plannerPage,setPlannerPage]=useState<"day"|"month">("day");
-  const [monthCursor,setMonthCursor]=useState(()=>today().slice(0,7));
+  const [monthCursor,setMonthCursor]=useState(()=>getLocalDateString().slice(0,7));
   const [monthStickerDate,setMonthStickerDate]=useState<string|null>(null);
   const monthStickerPickerRef=useRef<HTMLDivElement>(null);
   const monthStickerTriggerRef=useRef<HTMLButtonElement>(null);
@@ -573,8 +125,8 @@ export default function Planner() {
   const [monthStickerCategory,setMonthStickerCategory]=useState("smileys");
   const [monthStickerSearch,setMonthStickerSearch]=useState("");
   const [monthRecentEmojis,setMonthRecentEmojis]=useState<string[]>([]);
-  const [date,setDate]=useState(today());
-  const [entry,setEntry]=useState<Entry>(()=>emptyEntry(today()));
+  const [date,setDate]=useState(getLocalDateString());
+  const [entry,setEntry]=useState<Entry>(()=>emptyEntry(getLocalDateString()));
   const [theme,setTheme]=useState<ThemeName>("blue");
   const [customColor,setCustomColor]=useState("#8b9ec4");
   const [libraryDarkMode,setLibraryDarkMode]=useState(false);
@@ -641,7 +193,7 @@ export default function Planner() {
     return category.items;
   },[monthStickerCategory,monthStickerSearch,monthRecentEmojis]);
   const monthTitle=`${monthCursor.slice(0,4)}. ${monthCursor.slice(5,7)}`;
-  const todayKey=today();
+  const todayKey=getLocalDateString();
 
   useEffect(()=>{
     if(!monthStickerDate)return;
@@ -944,7 +496,7 @@ export default function Planner() {
     const updatedAt=new Date().toISOString();
     setStatus("자동 저장 중입니다.");
     const {error}=await client.from("planner_entries").upsert({
-      user_id:user.id,notebook_id:activeNotebookId,entry_date:current.date,date_label:dateView(current.date),dday:current.dday,header_label:current.headerLabel,
+      user_id:user.id,notebook_id:activeNotebookId,entry_date:current.date,date_label:formatDateLabel(current.date),dday:current.dday,header_label:current.headerLabel,
       header_value:current.headerValue,focus:JSON.stringify(current.focusItems),keypoint:current.freeNote,
       todos:current.todos,memo:current.memo,timetable:current.timetable,color_labels:current.colorLabels,updated_at:updatedAt
     },{onConflict:"notebook_id,entry_date"});
@@ -1034,13 +586,13 @@ export default function Planner() {
     if(!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type)){setAlert("PNG, JPG, WEBP, GIF 형식의 이미지만 업로드할 수 있습니다.");return;}
     if(file.size>5*1024*1024){setAlert("이미지는 5MB 이하만 업로드할 수 있습니다.");return;}
     const ext=({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif"} as Record<string,string>)[file.type];
-    const path=`${user.id}/${uid()}.${ext}`;
+    const path=`${user.id}/${createId()}.${ext}`;
     const {error}=await client.storage.from("checkpoint-covers").upload(path,file,{contentType:file.type,upsert:false});
     if(error){setAlert(`이미지 업로드에 실패했습니다: ${error.message}`);return;}
     const signed=await client.storage.from("checkpoint-covers").createSignedUrl(path,60*60);
     if(signed.data)setPhotoUrls(old=>({...old,[path]:signed.data.signedUrl}));
     if(asBackground)setCover(c=>({...c,backgroundImage:path,backgroundPositionX:50,backgroundPositionY:50}));
-    else setCover(c=>({...c,items:[...c.items,{id:uid(),kind:"photo",value:path,x:50,y:52,size:96,rotation:0}]}));
+    else setCover(c=>({...c,items:[...c.items,{id:createId(),kind:"photo",value:path,x:50,y:52,size:96,rotation:0}]}));
   }
 
   async function signOut() {
@@ -1229,7 +781,7 @@ export default function Planner() {
       setActiveNotebookId(data.id);
       setView("planner");
       setPlannerPage("day");
-      setDate(today());
+      setDate(getLocalDateString());
     }else if(type==="free-notes"||type==="diary"){
       setView("planner");
       setActiveNotebookId(null);
@@ -1353,7 +905,7 @@ export default function Planner() {
     setActiveNotebookId(notebook.id);
     setView("planner");
     setPlannerPage("day");
-    setDate(today());
+    setDate(getLocalDateString());
   }
 
   if(checking)return <div className="boot-screen"><AppIcon/><h1>CHECKPOINT</h1><p>CHECKPOINT를 불러오는 중입니다...</p></div>;
@@ -1633,7 +1185,7 @@ export default function Planner() {
               <div className="date-main">
                 <div className="date-main-row">
                   <button type="button" className="month-nav-button daily-date-nav-button" aria-label="이전 날짜" title="이전 날짜" onClick={()=>shiftDate(-1)}><ChevronLeft size={15}/></button>
-                  <span className="date-value">{dateView(date)}</span>
+                  <span className="date-value">{formatDateLabel(date)}</span>
                   <button type="button" className="month-nav-button daily-date-nav-button" aria-label="다음 날짜" title="다음 날짜" onClick={()=>shiftDate(1)}><ChevronRight size={15}/></button>
                   <div className="date-picker-trigger">
                     <button

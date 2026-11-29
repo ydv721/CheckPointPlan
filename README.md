@@ -120,8 +120,16 @@ app/
   layout.tsx        앱 메타데이터와 루트 레이아웃
   page.tsx          플래너 진입 페이지
 components/
+  AuthScreen.tsx
+  CoverPage.tsx
+  Timetable.tsx
   Planner.tsx       인증, 플래너, 시간표, 테마, 표지 UI
 lib/
+  date.ts            날짜·요일 변환 유틸리티
+  emoji.ts           표지·스티커 이모지 데이터
+  cover.ts           표지 편집 공통 로직
+  markdown.ts        Markdown 변환·코드 하이라이팅
+  utils.ts           공통 ID·숫자 유틸리티
   supabase.ts       Supabase 클라이언트
   types.ts          플래너 데이터 및 테마 타입
 supabase/
