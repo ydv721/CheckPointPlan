@@ -47,7 +47,7 @@ export default function EmailConfirmedPage() {
     status === "checking"
       ? "잠시만 기다려 주세요."
       : status === "confirmed"
-        ? "CHECKPOINT에 오신 것을 환영합니다. 이제 플래너를 이용하실 수 있습니다."
+        ? "CHECKPOINT에 오신 것을 환영합니다. 이제 다이어리를 이용하실 수 있습니다."
         : "인증 링크가 만료되었거나 확인이 완료되지 않았을 수 있어요. CHECKPOINT에서 다시 로그인해 주세요.";
 
   return (
@@ -63,7 +63,7 @@ export default function EmailConfirmedPage() {
           CHECKPOINT로 이동
         </a>
         <p className="email-confirmed-note">
-          매일 완벽하지 않아도 괜찮아요. 멈췄던 곳에서 언제든 다시 시작할 수 있어요.
+          매일 완벽하지 않아도 괜찮아요. 멈췄다면 다시 시작하면 돼요.
         </p>
       </section>
     </main>
