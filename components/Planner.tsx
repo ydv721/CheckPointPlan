@@ -17,7 +17,7 @@ import { supabase } from "@/lib/supabase";
 import { EMOJI_CATEGORIES, EMOJI_SEARCH_TERMS } from "@/lib/emoji";
 import { createId, getLocalDateString, shiftLocalDate } from "@/lib/utils";
 import { NOTEBOOK_METADATA } from "@/lib/notebooks";
-import { defaultCover, emptyEntry, themes, type Cover, type CoverItem, type Entry, type FocusItem, type MonthEntry, type NotebookType, type ThemeName, type Todo, type TodoStatus } from "@/lib/types";
+import { defaultCover, emptyEntry, themes, type Cover, type CoverItem, type CoverPattern, type Entry, type FocusItem, type MonthEntry, type NotebookType, type ThemeName, type Todo, type TodoStatus } from "@/lib/types";
 
 const PENS = ["#F4B8CA", "#F6E39A", "#CDE7B8", "#B9D8F4", "#CDBDEB"];
 const DAYS = ["일", "월", "화", "수", "목", "금", "토"];
