@@ -7940,7 +7940,7 @@ body:has(.sketch-workspace) .app-sidebar-panel::-webkit-scrollbar-thumb:hover {
   font-size:10px;
   font-weight:600;
   text-align:left;
-  text-indent:-20px;
+  text-indent:-10px;
 }
 .app-sidebar-pin {
   width:38px;
