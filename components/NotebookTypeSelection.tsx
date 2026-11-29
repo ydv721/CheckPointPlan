@@ -2,14 +2,8 @@
 
 import { useEffect, type CSSProperties } from "react";
 import { ArrowRight, X } from "lucide-react";
-
-export type NotebookType = "planner" | "study-notes" | "diary" | "checklist" | "free-notes";
-
-const NOTEBOOK_TYPES: { type: NotebookType; title: string; description: string }[] = [
-  { type: "planner", title: "플래너", description: "월간 · 일간 · 일정 관리" },
-  { type: "free-notes", title: "프리 노트", description: "Markdown · 자유로운 글쓰기" },
-  { type: "diary", title: "그림일기", description: "날짜별 그림 · 하루 기록" }
-];
+import { NOTEBOOK_CREATION_OPTIONS } from "@/lib/notebooks";
+import type { NotebookType } from "@/lib/types";
 
 type NotebookTypeSelectionProps = {
   themeStyle: CSSProperties;
@@ -68,7 +62,7 @@ export default function NotebookTypeSelection({
         </div>
 
         <div className="notebook-type-list" aria-label="다이어리 종류">
-          {NOTEBOOK_TYPES.map(option => (
+          {NOTEBOOK_CREATION_OPTIONS.map(option => (
             <button
               type="button"
               className="notebook-type-option"
