@@ -1,14 +1,15 @@
 "use client";
 
-import { createId } from "@/lib/utils";
-import { DEFAULT_CODE_LANGUAGE, createMarkdownCodeBlockHtml, highlightCodeBlocks, htmlToMarkdown, markdownToHtml, normalizeCodeLanguage, normalizeMarkdownColor, safeMarkdownHref } from "@/lib/markdown";
-
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type TouchEvent as ReactTouchEvent, type WheelEvent as ReactWheelEvent } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { AlignCenter, AlignLeft, AlignRight, Bold, ChevronDown, ChevronLeft, ChevronRight, Code2, Eraser, Expand, FileDown, Heading1, Highlighter, ImagePlus, Italic, List, ListOrdered, Minus, Palette, PenLine, Plus, Quote, RotateCw, StickyNote as StickyNoteIcon, Strikethrough, Underline, Check, Trash2, X } from "lucide-react";
+import {
+  AlignCenter, AlignLeft, AlignRight, Bold, ChevronDown, ChevronLeft, ChevronRight, Code2, Eraser, Expand, FileDown, Heading1, Highlighter, ImagePlus, Italic, List, ListOrdered, Minus, Palette, PenLine, Plus, Quote, RotateCw, StickyNote as StickyNoteIcon, Strikethrough, Underline, Check, Trash2, X
+} from "lucide-react";
 import AppSidebar, { type SidebarFolder, type SidebarNotebook } from "@/components/AppSidebar";
 import SiteHeader from "@/components/SiteHeader";
 import PlannerSpread from "@/components/PlannerSpread";
+import { createId } from "@/lib/utils";
+import { DEFAULT_CODE_LANGUAGE, createMarkdownCodeBlockHtml, highlightCodeBlocks, htmlToMarkdown, markdownToHtml, normalizeCodeLanguage, normalizeMarkdownColor, safeMarkdownHref } from "@/lib/markdown";
 import type { ThemeName } from "@/lib/types";
 
 type MarkdownNote = {
