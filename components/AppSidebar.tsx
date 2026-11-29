@@ -360,8 +360,8 @@ export default function AppSidebar({
                   strokeLinejoin="round"
                   aria-hidden="true"
                 >
-                  <path d={pinned ? "m4.5 8 4 4-4 4" : "m8 8-4 4 4 4"} />
-                  <path d="M11 7h9M11 12h9M11 17h9" />
+                  <path d="M4 7h9M4 12h9M4 17h9" />
+                  <path d={pinned ? "m16 8 4 4-4 4" : "m20 8-4 4 4 4"} />
                 </svg>
               </button>
               <button
