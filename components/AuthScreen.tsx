@@ -54,6 +54,8 @@ export default function AuthScreen({ onUser }: { onUser: (u: User) => void }) {
       const errorCode=typeof err==="object"&&err!==null&&"code" in err ? String(err.code) : "";
       if(errorCode==="over_email_send_rate_limit"||/email rate limit exceeded/i.test(errorMessage)) {
         setMessage("인증 메일 발송이 일시적으로 제한되었습니다. 현재 이메일 발송 한도에 도달했습니다. 잠시 후 다시 시도해 주세요.");
+      } else if(errorCode==="invalid_credentials"||/invalid login credentials/i.test(errorMessage)) {
+        setMessage("이메일 또는 비밀번호가 올바르지 않습니다. 입력한 정보를 다시 확인해 주세요.");
       } else {
         setMessage(errorMessage ? "로그인 중 문제가 발생했습니다: " + errorMessage : "로그인 중 문제가 발생했습니다.");
       }
