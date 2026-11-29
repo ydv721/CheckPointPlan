@@ -1,8 +1,5 @@
 "use client";
 
-import { clamp, createId } from "@/lib/utils";
-import { formatDateLabel, getLocalDateString, shiftDate } from "@/lib/date";
-
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ChangeEvent, type PointerEvent as ReactPointerEvent } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
@@ -12,6 +9,8 @@ import AppSidebar, { type SidebarFolder, type SidebarNotebook } from "@/componen
 import SiteHeader from "@/components/SiteHeader";
 import PlannerSpread from "@/components/PlannerSpread";
 import SketchWorkspace, { createEmptySketchDocument, type SketchDocument } from "@/components/SketchWorkspace";
+import { clamp, createId } from "@/lib/utils";
+import { formatDateLabel, getLocalDateString, shiftDate } from "@/lib/date";
 import { highlightCodeBlocks, htmlToMarkdown, markdownToHtml } from "@/lib/markdown";
 import type { ThemeName } from "@/lib/types";
 
