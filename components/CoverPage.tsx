@@ -118,7 +118,7 @@ export default function CoverPage({cover,setCover,theme,handleUpload,photoUrls}:
     const startDistance=Math.max(8,Math.hypot(e.clientX-centerX,e.clientY-centerY));
     interactionRef.current={
       kind:"resize",id:item.id,centerX,centerY,startDistance,
-      originSize:item.size,originWidth:item.width??76,originHeight:item.height??20
+      originSize:item.size,originWidth:item.width??(item.kind==="photo"?40:76),originHeight:item.height??20
     };
     setSelectedItemId(item.id);
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -139,10 +139,15 @@ export default function CoverPage({cover,setCover,theme,handleUpload,photoUrls}:
       return;
     }
     const distance=Math.hypot(e.clientX-active.centerX,e.clientY-active.centerY);
-    const ratio=clamp(distance/active.startDistance,.25,3.5);
+    const ratio=clamp(distance/active.startDistance,.25,10);
     setCover(c=>({...c,items:c.items.map(i=>{
       if(i.id!==active.id)return i;
       const size=clamp(active.originSize*ratio,8,180);
+      if(i.kind==="photo") {
+        const aspectRatio=typeof i.aspectRatio==="number"&&Number.isFinite(i.aspectRatio)&&i.aspectRatio>0?i.aspectRatio:1;
+        const maxWidth=Math.max(5,Math.min(95,94*aspectRatio/.72));
+        return {...i,size,width:clamp(active.originWidth*ratio,5,maxWidth)};
+      }
       if(i.kind!=="text")return {...i,size};
       return {
         ...i,size,
@@ -179,10 +184,10 @@ export default function CoverPage({cover,setCover,theme,handleUpload,photoUrls}:
             left:String(item.x)+"%",top:String(item.y)+"%",fontSize:item.size,
             transform:"translate(-50%,-50%)",
             rotate:safeRotation===0?"none":String(safeRotation)+"deg",
-            ...(item.kind==="text"?{width:String(item.width??76)+"%",height:String(item.height??20)+"%",color:item.color||undefined,fontWeight:item.weight??800}:{})
+            ...(item.kind==="photo"?{width:String(item.width??40)+"%"}:item.kind==="text"?{width:String(item.width??76)+"%",height:String(item.height??20)+"%",color:item.color||undefined,fontWeight:item.weight??800}:{})
           };
           return <div key={item.id}
-            className={"placed-sticker placed-object "+(item.kind==="text"?"placed-text":"placed-decor")+(selected?" is-selected":"")}
+            className={"placed-sticker placed-object "+(item.kind==="photo"?"placed-photo":item.kind==="text"?"placed-text":"placed-decor")+(selected?" is-selected":"")}
             role="group" tabIndex={0}
             aria-label={item.kind==="text"?"텍스트":"표지 장식"}
             style={itemStyle}
@@ -194,7 +199,16 @@ export default function CoverPage({cover,setCover,theme,handleUpload,photoUrls}:
             {item.kind==="text"
               ? <span className="placed-text-content">{item.value}</span>
               : item.kind==="photo"
-                ? <img src={photoUrls[item.value]||""} alt="표지 장식 사진" draggable={false}/>
+                ? <img src={photoUrls[item.value]||""} alt="표지 장식 사진" draggable={false} onLoad={event=>{
+                  const image=event.currentTarget;
+                  if(item.width&&item.aspectRatio)return;
+                  const art=image.closest(".cover-art");
+                  const rect=art?.getBoundingClientRect();
+                  if(!rect?.width||!image.naturalWidth||!image.naturalHeight)return;
+                  const aspectRatio=image.naturalWidth/image.naturalHeight;
+                  const width=item.width??clamp(item.size*1.6/rect.width*100,5,95);
+                  updateItem(item.id,{width,aspectRatio});
+                }}/>
                 : <span className="placed-sticker-content">{item.value}</span>}
             <button type="button" className="cover-object-handle cover-object-delete" aria-label="요소 삭제"
               onPointerDown={e=>{e.preventDefault();e.stopPropagation();}}
