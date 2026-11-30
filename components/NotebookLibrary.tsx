@@ -282,6 +282,11 @@ export default function NotebookLibrary({email,themeStyle,darkMode,onDarkModeCha
             darkMode={darkMode}
             onDarkModeChange={onDarkModeChange}
             folders={folders}
+            notebooks={notebooks}
+            onOpenNotebook={notebookId => {
+              const target = notebooks.find(notebook => notebook.id === notebookId);
+              if (target) onOpen(target);
+            }}
             folderCounts={Object.fromEntries(folders.map(folder=>[folder.id,notebooks.filter(notebook=>notebook.folder_id===folder.id).length]))}
             unfiledNotebookCount={unfiledCount}
             totalNotebookCount={notebooks.length}
