@@ -869,6 +869,15 @@ export default function Planner() {
       return {...item,status:next,checked:next==="done"};
     })}));
   }
+  function selectNotebookFolder(folderKey:string) {
+    if(!user)return;
+    try {
+      window.sessionStorage.setItem(`checkpoint-library-folder:${user.id}`,folderKey);
+    } catch {
+      // Keep folder navigation available when browser storage is unavailable.
+    }
+  }
+
   async function openNotebookList() {
     if(hydrated) await saveNow(entry);
     if(!await saveSettingsNow())return;
@@ -1069,6 +1078,7 @@ export default function Planner() {
               notebooks={notebooks}
               folders={notebookFolders}
               currentNotebookId={activeMarkdownNotebookId}
+              onFolderSelect={selectNotebookFolder}
               onOpenNotebook={notebookId => {
                 const target = notebooks.find(notebook => notebook.id === notebookId);
                 if (target) void openNotebook(target);
@@ -1108,6 +1118,7 @@ export default function Planner() {
         themeStyle={vars}
         notebooks={notebooks}
         folders={notebookFolders}
+        onFolderSelect={selectNotebookFolder}
         onOpenNotebook={async notebookId => {
           const target = notebooks.find(notebook => notebook.id === notebookId);
           if (target) await openNotebook(target);
@@ -1177,6 +1188,7 @@ export default function Planner() {
           notebooks={notebooks}
           folders={notebookFolders}
           currentNotebookId={activeNotebookId}
+          onFolderSelect={selectNotebookFolder}
           onOpenNotebook={notebookId => {
             const target = notebooks.find(notebook => notebook.id === notebookId);
             if (target) void openNotebook(target);
