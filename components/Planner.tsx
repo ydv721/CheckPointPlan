@@ -351,6 +351,7 @@ export default function Planner() {
         setNotebooks([]);
         setNotebookFolders([]);
         setNotebookCoverPhotoUrls({});
+        setLibraryReadyUserId(activeUser.id);
         setLibraryLoading(false);
         return;
       }
@@ -1049,6 +1050,7 @@ export default function Planner() {
 
   if(checking)return <div className="boot-screen"><AppIcon/><h1>CHECKPOINT</h1><p>CHECKPOINT를 불러오는 중입니다...</p></div>;
   if(!user)return <AuthScreen onUser={beginAuthTransition}/>;
+  if(libraryReadyUserId!==user.id||navigationRestoredUserId!==user.id)return <div className="boot-screen"><AppIcon/><h1>CHECKPOINT</h1><p>이전 화면을 복원하고 있습니다...</p></div>;
   if(activeMarkdownNotebookId && client){
     const markdownNotebook=notebooks.find(notebook=>notebook.id===activeMarkdownNotebookId);
     if(!markdownNotebook||!settingsHydrated)return <div className="boot-screen"><AppIcon/><h1>CHECKPOINT</h1><p>다이어리 설정을 불러오는 중입니다...</p></div>;
