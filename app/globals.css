@@ -13206,3 +13206,59 @@ button.checkpoint-header-brand {
     width:min(204px,calc(100vw - 24px));
   }
 }
+
+
+/* Uploaded cover photos: preserve their natural proportions. */
+.placed-photo {
+  display:block !important;
+  min-width:0 !important;
+  min-height:0 !important;
+  max-width:95% !important;
+  height:auto !important;
+}
+.placed-photo > img {
+  display:block !important;
+  width:100% !important;
+  max-width:100% !important;
+  height:auto !important;
+  max-height:none !important;
+  box-sizing:border-box !important;
+  object-fit:contain !important;
+}
+.notebook-book-cover-art .placed-photo {
+  min-width:0 !important;
+  min-height:0 !important;
+  max-width:95% !important;
+}
+.notebook-book-cover-art .placed-photo > img {
+  width:100% !important;
+  height:auto !important;
+  max-height:none !important;
+  object-fit:contain !important;
+}
+
+/* Free Note: let image stickers grow to the available page width. */
+.free-note-image-sticker {
+  max-width:100% !important;
+}
+.free-note-image-sticker > img {
+  max-height:none !important;
+  height:auto !important;
+  object-fit:contain !important;
+}
+@media(max-width:620px) {
+  .free-note-image-sticker {
+    max-width:100% !important;
+  }
+  .free-note-image-sticker > img {
+    max-height:none !important;
+  }
+}
+
+/* Extend the Free Note scroll area when a tall image sticker reaches below the text. */
+.markdown-free-note-section .markdown-editor-grid::after {
+  content:"";
+  display:block;
+  height:var(--free-note-annotation-spacer,0px);
+  pointer-events:none;
+}
