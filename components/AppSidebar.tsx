@@ -613,64 +613,93 @@ export default function AppSidebar({
                     const folderColors = ["#8EA5D8", "#D36A48", "#D36A48", "#3CB5BD", "#A38BCB", "#C39B5C"];
                     const selected = selectedFolderKey === folder.id;
                     const editing = folderInlineEditor?.mode === "rename" && folderInlineEditor.folderId === folder.id;
+                    const folderNotebooks = notebooks.filter(notebook => notebook.folder_id === folder.id);
+                    const collapsed = collapsedFolderIds.has(folder.id);
                     return (
-                      <div key={folder.id} className={(selected ? "app-sidebar-folder-row is-selected" : "app-sidebar-folder-row") + (editing ? " is-editing" : "")}>
-                        {editing ? (
-                          <>
-                            <Folder size={18} style={{ color: folderColors[index % folderColors.length] }} />
-                            <form className="app-sidebar-folder-inline-form" onSubmit={event => { event.preventDefault(); void saveFolderInlineEdit(); }}>
-                              <input
-                                autoFocus
-                                type="text"
-                                value={folderInlineName}
-                                maxLength={40}
-                                aria-label="폴더 이름 수정"
-                                disabled={folderInlineSaving}
-                                onChange={event => { setFolderInlineName(event.target.value); setFolderInlineError(""); }}
-                                onKeyDown={event => { if (event.key === "Escape") { event.preventDefault(); cancelFolderInlineEdit(); } }}
-                              />
-                              <button type="submit" aria-label="이름 저장" title="저장" disabled={folderInlineSaving || !folderInlineName.trim()}>
-                                <Check size={15} />
-                              </button>
-                              <button type="button" aria-label="수정 취소" title="취소" disabled={folderInlineSaving} onClick={cancelFolderInlineEdit}>
-                                <X size={15} />
-                              </button>
-                            </form>
-                            <small className="app-sidebar-folder-count">{folderCounts[folder.id] ?? 0}</small>
-                          </>
-                        ) : (
-                          <>
-                            <button
-                              type="button"
-                              className="app-sidebar-folder-select"
-                              aria-current={selected ? "page" : undefined}
-                              onClick={() => runAction(() => onFolderSelect?.(folder.id))}
-                            >
+                      <div className="app-sidebar-library-folder-group" key={folder.id}>
+                        <div className={(selected ? "app-sidebar-folder-row is-selected" : "app-sidebar-folder-row") + (editing ? " is-editing" : "")}>
+                          {editing ? (
+                            <>
                               <Folder size={18} style={{ color: folderColors[index % folderColors.length] }} />
-                              <span>{folder.name}</span>
-                            </button>
-                            <div className="app-sidebar-folder-actions">
+                              <form className="app-sidebar-folder-inline-form" onSubmit={event => { event.preventDefault(); void saveFolderInlineEdit(); }}>
+                                <input
+                                  autoFocus
+                                  type="text"
+                                  value={folderInlineName}
+                                  maxLength={40}
+                                  aria-label="폴더 이름 수정"
+                                  disabled={folderInlineSaving}
+                                  onChange={event => { setFolderInlineName(event.target.value); setFolderInlineError(""); }}
+                                  onKeyDown={event => { if (event.key === "Escape") { event.preventDefault(); cancelFolderInlineEdit(); } }}
+                                />
+                                <button type="submit" aria-label="이름 저장" title="저장" disabled={folderInlineSaving || !folderInlineName.trim()}>
+                                  <Check size={15} />
+                                </button>
+                                <button type="button" aria-label="수정 취소" title="취소" disabled={folderInlineSaving} onClick={cancelFolderInlineEdit}>
+                                  <X size={15} />
+                                </button>
+                              </form>
+                              <small className="app-sidebar-folder-count">{folderCounts[folder.id] ?? 0}</small>
+                            </>
+                          ) : (
+                            <>
                               <button
                                 type="button"
-                                className="app-sidebar-folder-edit"
-                                aria-label={folder.name + " 이름 수정"}
-                                title="이름 수정"
-                                onClick={() => openFolderRename(folder)}
+                                className="app-sidebar-folder-select"
+                                aria-current={selected ? "page" : undefined}
+                                onClick={() => runAction(() => onFolderSelect?.(folder.id))}
                               >
-                                <Pencil size={14} />
+                                <Folder size={18} style={{ color: folderColors[index % folderColors.length] }} />
+                                <span>{folder.name}</span>
                               </button>
+                              <div className="app-sidebar-folder-actions">
+                                <button
+                                  type="button"
+                                  className="app-sidebar-folder-edit"
+                                  aria-label={folder.name + " 이름 수정"}
+                                  title="이름 수정"
+                                  onClick={() => openFolderRename(folder)}
+                                >
+                                  <Pencil size={14} />
+                                </button>
+                                <button
+                                  type="button"
+                                  className="app-sidebar-folder-delete"
+                                  aria-label={folder.name + " 폴더 삭제"}
+                                  title="폴더 삭제"
+                                  onClick={() => runAction(() => onDeleteFolderRequest?.(folder))}
+                                >
+                                  <Trash2 size={15} />
+                                </button>
+                              </div>
+                              <small className="app-sidebar-folder-count">{folderCounts[folder.id] ?? 0}</small>
                               <button
                                 type="button"
-                                className="app-sidebar-folder-delete"
-                                aria-label={folder.name + " 폴더 삭제"}
-                                title="폴더 삭제"
-                                onClick={() => runAction(() => onDeleteFolderRequest?.(folder))}
+                                className="app-sidebar-folder-expand"
+                                aria-label={collapsed ? folder.name + " 다이어리 펼치기" : folder.name + " 다이어리 접기"}
+                                aria-expanded={!collapsed}
+                                title={collapsed ? "다이어리 펼치기" : "다이어리 접기"}
+                                onClick={() => toggleFolderExpanded(folder.id)}
                               >
-                                <Trash2 size={15} />
+                                <ChevronDown size={14} className={collapsed ? "app-sidebar-tree-chevron is-collapsed" : "app-sidebar-tree-chevron"} />
                               </button>
-                            </div>
-                            <small className="app-sidebar-folder-count">{folderCounts[folder.id] ?? 0}</small>
-                          </>
+                            </>
+                          )}
+                        </div>
+                        {!editing && !collapsed && (
+                          <div className="app-sidebar-tree-children app-sidebar-library-folder-children">
+                            {folderNotebooks.length > 0 ? folderNotebooks.map(notebook => (
+                              <button
+                                key={notebook.id}
+                                type="button"
+                                className="app-sidebar-tree-diary"
+                                onClick={() => openNotebookFromMenu(notebook.id)}
+                              >
+                                <BookOpen size={14} />
+                                <span>{notebook.title}</span>
+                              </button>
+                            )) : <p className="app-sidebar-tree-empty">다이어리가 없습니다.</p>}
+                          </div>
                         )}
                       </div>
                     );
@@ -681,16 +710,45 @@ export default function AppSidebar({
                   {folderInlineEditor?.mode === "rename" && folderInlineError && (
                     <p className="app-sidebar-folder-inline-error" role="alert">{folderInlineError}</p>
                   )}
-                  <button
-                    type="button"
-                    className={selectedFolderKey === "unfiled" ? "app-sidebar-folder-select app-sidebar-unfiled is-selected" : "app-sidebar-folder-select app-sidebar-unfiled"}
-                    aria-current={selectedFolderKey === "unfiled" ? "page" : undefined}
-                    onClick={() => runAction(() => onFolderSelect?.("unfiled"))}
-                  >
-                    <Folder size={18} />
-                    <span>분류 없음</span>
-                    <small>{unfiledNotebookCount}</small>
-                  </button>
+                  <div className="app-sidebar-unfiled-group">
+                    <div className="app-sidebar-unfiled-row">
+                      <button
+                        type="button"
+                        className={selectedFolderKey === "unfiled" ? "app-sidebar-folder-select app-sidebar-unfiled is-selected" : "app-sidebar-folder-select app-sidebar-unfiled"}
+                        aria-current={selectedFolderKey === "unfiled" ? "page" : undefined}
+                        onClick={() => runAction(() => onFolderSelect?.("unfiled"))}
+                      >
+                        <Folder size={18} />
+                        <span>분류 없음</span>
+                        <small>{unfiledNotebookCount}</small>
+                      </button>
+                      <button
+                        type="button"
+                        className="app-sidebar-folder-expand"
+                        aria-label={unfiledCollapsed ? "분류 없음 다이어리 펼치기" : "분류 없음 다이어리 접기"}
+                        aria-expanded={!unfiledCollapsed}
+                        title={unfiledCollapsed ? "다이어리 펼치기" : "다이어리 접기"}
+                        onClick={() => setUnfiledCollapsed(value => !value)}
+                      >
+                        <ChevronDown size={14} className={unfiledCollapsed ? "app-sidebar-tree-chevron is-collapsed" : "app-sidebar-tree-chevron"} />
+                      </button>
+                    </div>
+                    {!unfiledCollapsed && (
+                      <div className="app-sidebar-tree-children app-sidebar-library-folder-children">
+                        {unfiledNotebooks.length > 0 ? unfiledNotebooks.map(notebook => (
+                          <button
+                            key={notebook.id}
+                            type="button"
+                            className="app-sidebar-tree-diary"
+                            onClick={() => openNotebookFromMenu(notebook.id)}
+                          >
+                            <BookOpen size={14} />
+                            <span>{notebook.title}</span>
+                          </button>
+                        )) : <p className="app-sidebar-tree-empty">다이어리가 없습니다.</p>}
+                      </div>
+                    )}
+                  </div>
                 </div>
               </section>
             )}
