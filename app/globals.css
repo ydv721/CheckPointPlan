@@ -13262,3 +13262,24 @@ button.checkpoint-header-brand {
   height:var(--free-note-annotation-spacer,0px);
   pointer-events:none;
 }
+
+
+/* Keep image controls reachable even when a sticker fills the available width. */
+.placed-photo .cover-object-delete,
+.free-note-image-sticker .cover-object-delete {
+  top:4px !important;
+  left:4px !important;
+  transform:none !important;
+}
+.placed-photo .cover-object-rotate,
+.free-note-image-sticker .cover-object-rotate {
+  top:4px !important;
+  right:4px !important;
+  transform:none !important;
+}
+.placed-photo .cover-object-resize,
+.free-note-image-sticker .cover-object-resize {
+  right:4px !important;
+  bottom:4px !important;
+  transform:none !important;
+}
