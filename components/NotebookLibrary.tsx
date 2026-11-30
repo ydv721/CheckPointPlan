@@ -297,7 +297,7 @@ export default function NotebookLibrary({email,themeStyle,darkMode,onDarkModeCha
       />
       <main className="notebook-library-main">
         <div className="notebook-library-heading">
-          <div><span className="eyebrow">MY DIARIES</span><h1>전체 다이어리</h1><p>나만의 기록을 한곳에서 관리해 보세요.</p></div>
+          <div><span className="eyebrow">MY DIARIES</span><h1>{selectedFolderKey==="all"?"전체 다이어리":selectedFolderName}</h1><p>{selectedFolderKey==="all"?"나만의 기록을 한곳에서 관리해 보세요.":"이 폴더에 담긴 다이어리를 관리해 보세요."}</p></div>
         </div>
         {notice?<div className="notebook-library-notice" role="status">{notice}</div>:null}
         {loading?<div className="notebook-library-empty">다이어리를 불러오는 중입니다...</div>:visibleNotebooks.length===0?(
@@ -311,7 +311,7 @@ export default function NotebookLibrary({email,themeStyle,darkMode,onDarkModeCha
           <>
           {selectedFolderKey !== "all" && (
             <div className="notebook-library-results-heading">
-              <div><h2>{selectedFolderName}</h2><span>{visibleNotebooks.length}개의 다이어리</span></div>
+              <div><span>{visibleNotebooks.length}개의 다이어리</span></div>
             </div>
           )}
           <div className="notebook-library-grid">
