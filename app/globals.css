@@ -8050,7 +8050,11 @@ body:has(.sketch-workspace) .app-sidebar-panel::-webkit-scrollbar-thumb:hover {
   background:transparent;
   color:var(--ink);
   opacity:.65;
-  transition:background .15s ease,color .15s ease,opacity .15s ease;
+  transform:translateY(0) scale(1);
+  transition:background .18s ease,color .18s ease,opacity .18s ease,transform .18s ease,box-shadow .18s ease;
+}
+.app-sidebar-folder-add > svg {
+  transition:transform .18s ease;
 }
 
 .app-sidebar-folder-list {
@@ -8166,7 +8170,19 @@ body:has(.sketch-workspace) .app-sidebar-panel::-webkit-scrollbar-thumb:hover {
   color:var(--accent);
   opacity:1;
 }
+.app-sidebar-folder-add:hover {
+  transform:translateY(-1px) scale(1.06);
+  box-shadow:0 3px 9px color-mix(in srgb,var(--accent) 22%,transparent);
+}
+.app-sidebar-folder-add:hover > svg {
+  transform:rotate(90deg);
+}
+.app-sidebar-folder-add:active {
+  transform:translateY(0) scale(.94);
+  box-shadow:none;
+}
 .app-sidebar-folder-add.is-active {
+  background:var(--soft);
   color:var(--accent);
   opacity:1;
 }
