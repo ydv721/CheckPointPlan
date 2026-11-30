@@ -239,6 +239,13 @@ export default function AppSidebar({
     });
   };
 
+  const openFolderList = (folderKey: string) => {
+    runAction(() => {
+      onFolderSelect?.(folderKey);
+      onOpenNotebookList?.();
+    });
+  };
+
   const unfiledNotebooks = notebooks.filter(notebook => !notebook.folder_id);
 
   const openFolderCreate = () => {
@@ -491,19 +498,29 @@ export default function AppSidebar({
                     const collapsed = collapsedFolderIds.has(folder.id);
                     return (
                       <div className="app-sidebar-tree-group" key={folder.id}>
-                        <button
-                          type="button"
-                          className="app-sidebar-tree-folder"
-                          aria-expanded={!collapsed}
-                          onClick={() => toggleFolderExpanded(folder.id)}
-                        >
-                          <Folder size={16} />
-                          <span>{folder.name}</span>
-                          <small>{folderNotebooks.length}</small>
-                          <ChevronDown size={14} className={collapsed ? "app-sidebar-tree-chevron is-collapsed" : "app-sidebar-tree-chevron"} />
-                        </button>
+                        <div className="app-sidebar-tree-folder-row">
+                          <button
+                            type="button"
+                            className="app-sidebar-folder-select"
+                            onClick={() => openFolderList(folder.id)}
+                          >
+                            <Folder size={18} />
+                            <span>{folder.name}</span>
+                            <small>{folderNotebooks.length}</small>
+                          </button>
+                          <button
+                            type="button"
+                            className="app-sidebar-folder-expand"
+                            aria-label={collapsed ? folder.name + " 다이어리 펼치기" : folder.name + " 다이어리 접기"}
+                            aria-expanded={!collapsed}
+                            title={collapsed ? "다이어리 펼치기" : "다이어리 접기"}
+                            onClick={() => toggleFolderExpanded(folder.id)}
+                          >
+                            <ChevronDown size={14} className={collapsed ? "app-sidebar-tree-chevron is-collapsed" : "app-sidebar-tree-chevron"} />
+                          </button>
+                        </div>
                         {!collapsed && (
-                          <div className="app-sidebar-tree-children">
+                          <div className="app-sidebar-tree-children app-sidebar-library-folder-children">
                             {folderNotebooks.length > 0 ? folderNotebooks.map(notebook => (
                               <button
                                 key={notebook.id}
@@ -522,19 +539,29 @@ export default function AppSidebar({
                     );
                   })}
                   <div className="app-sidebar-tree-group">
-                    <button
-                      type="button"
-                      className="app-sidebar-tree-folder"
-                      aria-expanded={!unfiledCollapsed}
-                      onClick={() => setUnfiledCollapsed(value => !value)}
-                    >
-                      <Folder size={16} />
-                      <span>분류 없음</span>
-                      <small>{unfiledNotebooks.length}</small>
-                      <ChevronDown size={14} className={unfiledCollapsed ? "app-sidebar-tree-chevron is-collapsed" : "app-sidebar-tree-chevron"} />
-                    </button>
+                    <div className="app-sidebar-tree-folder-row">
+                      <button
+                        type="button"
+                        className="app-sidebar-folder-select"
+                        onClick={() => openFolderList("unfiled")}
+                      >
+                        <Folder size={18} />
+                        <span>분류 없음</span>
+                        <small>{unfiledNotebooks.length}</small>
+                      </button>
+                      <button
+                        type="button"
+                        className="app-sidebar-folder-expand"
+                        aria-label={unfiledCollapsed ? "분류 없음 다이어리 펼치기" : "분류 없음 다이어리 접기"}
+                        aria-expanded={!unfiledCollapsed}
+                        title={unfiledCollapsed ? "다이어리 펼치기" : "다이어리 접기"}
+                        onClick={() => setUnfiledCollapsed(value => !value)}
+                      >
+                        <ChevronDown size={14} className={unfiledCollapsed ? "app-sidebar-tree-chevron is-collapsed" : "app-sidebar-tree-chevron"} />
+                      </button>
+                    </div>
                     {!unfiledCollapsed && (
-                      <div className="app-sidebar-tree-children">
+                      <div className="app-sidebar-tree-children app-sidebar-library-folder-children">
                         {unfiledNotebooks.length > 0 ? unfiledNotebooks.map(notebook => (
                           <button
                             key={notebook.id}
