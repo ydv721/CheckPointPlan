@@ -8065,7 +8065,7 @@ body:has(.sketch-workspace) .app-sidebar-panel::-webkit-scrollbar-thumb:hover {
 .app-sidebar-folder-row {
   position:relative;
   display:grid;
-  grid-template-columns:minmax(0,1fr) 54px 16px;
+  grid-template-columns:minmax(0,1fr) 54px 16px 24px;
   align-items:center;
   width:100%;
   min-width:0;
@@ -8185,6 +8185,49 @@ body:has(.sketch-workspace) .app-sidebar-panel::-webkit-scrollbar-thumb:hover {
   background:var(--soft);
   color:var(--accent);
   opacity:1;
+}
+.app-sidebar-library-folder-group,
+.app-sidebar-unfiled-group {
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+}
+.app-sidebar-folder-expand {
+  grid-column:4;
+  width:24px;
+  height:28px;
+  display:grid;
+  place-items:center;
+  padding:0;
+  border:0;
+  border-radius:7px;
+  background:transparent;
+  color:var(--ink);
+  opacity:.55;
+  cursor:pointer;
+  transition:background .15s ease,color .15s ease,opacity .15s ease;
+}
+.app-sidebar-folder-expand:hover {
+  background:var(--soft);
+  color:var(--accent);
+  opacity:1;
+}
+.app-sidebar-folder-expand:focus-visible {
+  outline:2px solid var(--accent);
+  outline-offset:2px;
+}
+.app-sidebar-library-folder-children {
+  margin-top:1px;
+  margin-bottom:5px;
+}
+.app-sidebar-unfiled-row {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 24px;
+  align-items:center;
+  min-width:0;
+}
+.app-sidebar-unfiled-row .app-sidebar-folder-expand {
+  grid-column:2;
 }
 .app-sidebar-folder-actions {
   grid-column:2;
