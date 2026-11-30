@@ -585,6 +585,22 @@ export default function Planner() {
     if(!client||!user)return;
     if(!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type)){setAlert("PNG, JPG, WEBP, GIF 형식의 이미지만 업로드할 수 있습니다.");return;}
     if(file.size>5*1024*1024){setAlert("이미지는 5MB 이하만 업로드할 수 있습니다.");return;}
+    let aspectRatio=1;
+    if(!asBackground) {
+      const objectUrl=URL.createObjectURL(file);
+      try {
+        const image=new Image();
+        image.src=objectUrl;
+        await image.decode();
+        if(!image.naturalWidth||!image.naturalHeight)throw new Error("이미지 크기를 확인하지 못했습니다.");
+        aspectRatio=image.naturalWidth/image.naturalHeight;
+      } catch {
+        setAlert("이미지 크기를 확인하지 못했습니다. 다른 이미지를 선택해 주세요.");
+        return;
+      } finally {
+        URL.revokeObjectURL(objectUrl);
+      }
+    }
     const ext=({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif"} as Record<string,string>)[file.type];
     const path=`${user.id}/${createId()}.${ext}`;
     const {error}=await client.storage.from("checkpoint-covers").upload(path,file,{contentType:file.type,upsert:false});
@@ -592,7 +608,10 @@ export default function Planner() {
     const signed=await client.storage.from("checkpoint-covers").createSignedUrl(path,60*60);
     if(signed.data)setPhotoUrls(old=>({...old,[path]:signed.data.signedUrl}));
     if(asBackground)setCover(c=>({...c,backgroundImage:path,backgroundPositionX:50,backgroundPositionY:50}));
-    else setCover(c=>({...c,items:[...c.items,{id:createId(),kind:"photo",value:path,x:50,y:52,size:96,rotation:0}]}));
+    else {
+      const width=Math.max(5,Math.min(40,32*aspectRatio/.72));
+      setCover(c=>({...c,items:[...c.items,{id:createId(),kind:"photo",value:path,x:50,y:52,size:96,width,aspectRatio,rotation:0}]}));
+    }
   }
 
   async function signOut() {
