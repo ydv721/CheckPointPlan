@@ -26,6 +26,35 @@ const PENS = ["#F4B8CA", "#F6E39A", "#CDE7B8", "#B9D8F4", "#CDBDEB"];
 const NOTEBOOK_LABELS:Record<NotebookType,string>={planner:"플래너","study-notes":"필기 다이어리",diary:"그림일기",checklist:"체크리스트","free-notes":"프리 노트"};
 const DEFAULT_NOTEBOOK_THEME:ThemeName="blue";
 const DEFAULT_NOTEBOOK_CUSTOM_COLOR="#8b9ec4";
+const NAVIGATION_STORAGE_PREFIX="checkpoint-navigation-v1:";
+
+type NavigationSnapshot = {
+  version:1;
+  userId:string;
+  activeNotebookId:string|null;
+  activeMarkdownNotebookId:string|null;
+  view:"planner"|"cover";
+  plannerPage:"day"|"month";
+  date:string;
+  monthCursor:string;
+};
+
+function navigationStorageKey(userId:string) {
+  return NAVIGATION_STORAGE_PREFIX+userId;
+}
+
+function isValidDateKey(value:unknown):value is string {
+  if(typeof value!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
+  const [year,month,day]=value.split("-").map(Number);
+  const parsed=new Date(year,month-1,day);
+  return parsed.getFullYear()===year&&parsed.getMonth()===month-1&&parsed.getDate()===day;
+}
+
+function isValidMonthCursor(value:unknown):value is string {
+  if(typeof value!=="string"||!/^\d{4}-\d{2}$/.test(value))return false;
+  const month=Number(value.slice(5,7));
+  return month>=1&&month<=12;
+}
 
 function parseMonthEntries(raw: unknown): Record<string, MonthEntry> {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
@@ -111,6 +140,8 @@ export default function Planner() {
   const [activeNotebookId,setActiveNotebookId]=useState<string|null>(null);
   const [activeMarkdownNotebookId,setActiveMarkdownNotebookId]=useState<string|null>(null);
   const [libraryLoading,setLibraryLoading]=useState(false);
+  const [libraryReadyUserId,setLibraryReadyUserId]=useState<string|null>(null);
+  const [navigationRestoredUserId,setNavigationRestoredUserId]=useState<string|null>(null);
   const [creatingNotebook,setCreatingNotebook]=useState(false);
   const pendingAuthUser=useRef<User|null>(null);
   const authenticatedUser=useRef<User|null>(null);
@@ -226,6 +257,8 @@ export default function Planner() {
     setNotebooks([]);
     setNotebookFolders([]);
     setNotebookCoverPhotoUrls({});
+    setLibraryReadyUserId(null);
+    setNavigationRestoredUserId(null);
     setActiveNotebookId(null);
     setActiveMarkdownNotebookId(null);
     setLibraryLoading(true);
@@ -239,6 +272,8 @@ export default function Planner() {
       if(mounted){
         const resolvedUser=pendingAuthUser.current??data.user??null;
         if(authenticatedUser.current?.id!==resolvedUser?.id){
+          setLibraryReadyUserId(null);
+          setNavigationRestoredUserId(null);
           setNotebookTypeChosen(false);
           
           setNotebookTypeNotice("");
@@ -254,8 +289,14 @@ export default function Planner() {
       if(event==="SIGNED_IN"&&session?.user){
         beginAuthTransition(session.user);
       }else if(event==="SIGNED_OUT"){
+        const previousUserId=authenticatedUser.current?.id;
+        if(previousUserId) {
+          try { window.sessionStorage.removeItem(navigationStorageKey(previousUserId)); } catch {}
+        }
         pendingAuthUser.current=null;
         authenticatedUser.current=null;
+        setLibraryReadyUserId(null);
+        setNavigationRestoredUserId(null);
         setNotebookTypeChosen(false);
         setPendingNotebookFolderId(null);
         setNotebookTypeNotice("");
@@ -267,6 +308,8 @@ export default function Planner() {
       }else if(event==="INITIAL_SESSION"&&!pendingAuthUser.current){
         const sessionUser=session?.user??null;
         if(authenticatedUser.current?.id!==sessionUser?.id){
+          setLibraryReadyUserId(null);
+          setNavigationRestoredUserId(null);
           setNotebookTypeChosen(false);
           
           setNotebookTypeNotice("");
@@ -284,6 +327,7 @@ export default function Planner() {
 
   useEffect(()=>{
     if(!client||!user){
+      setLibraryReadyUserId(null);
       setLibraryLoading(false);
       setPendingNotebookFolderId(null);
       setNotebooks([]);
@@ -295,6 +339,7 @@ export default function Planner() {
     const activeUser=user;
     let active=true;
     async function loadNotebookLibrary(){
+      setLibraryReadyUserId(null);
       setLibraryLoading(true);
       const {data,error}=await activeClient.from("notebooks")
         .select("id,notebook_type,title,created_at,updated_at,folder_id")
@@ -392,11 +437,84 @@ export default function Planner() {
       for(const result of signedResults)if(result.url)signedUrlMap[result.path]=result.url;
       setNotebookCoverPhotoUrls(signedUrlMap);
       setNotebooks(nextNotebooks);
+      setLibraryReadyUserId(activeUser.id);
       setLibraryLoading(false);
     }
     void loadNotebookLibrary();
     return()=>{active=false;};
   },[client,user,libraryRefresh]);
+
+  useEffect(()=>{
+    if(!user||libraryReadyUserId!==user.id||navigationRestoredUserId===user.id)return;
+
+    const storageKey=navigationStorageKey(user.id);
+    let saved:Partial<NavigationSnapshot>|null=null;
+    try {
+      const raw=window.sessionStorage.getItem(storageKey);
+      if(raw) {
+        const parsed:unknown=JSON.parse(raw);
+        if(parsed&&typeof parsed==="object"&&!Array.isArray(parsed)) {
+          saved=parsed as Partial<NavigationSnapshot>;
+        }
+      }
+    } catch {
+      try { window.sessionStorage.removeItem(storageKey); } catch {}
+    }
+
+    let restored=false;
+    if(saved?.version===1&&saved.userId===user.id) {
+      const savedView=saved.view==="cover"?"cover":"planner";
+      const savedDate=isValidDateKey(saved.date)?saved.date:getLocalDateString();
+      const savedMonth=isValidMonthCursor(saved.monthCursor)?saved.monthCursor:savedDate.slice(0,7);
+
+      if(typeof saved.activeNotebookId==="string"&&!saved.activeMarkdownNotebookId) {
+        const target=notebooks.find(notebook=>notebook.id===saved!.activeNotebookId);
+        if(target?.notebook_type==="planner") {
+          setActiveNotebookId(target.id);
+          setActiveMarkdownNotebookId(null);
+          setView(savedView);
+          setPlannerPage(saved.plannerPage==="month"?"month":"day");
+          setDate(savedDate);
+          setMonthCursor(savedMonth);
+          restored=true;
+        }
+      }else if(typeof saved.activeMarkdownNotebookId==="string"&&!saved.activeNotebookId) {
+        const target=notebooks.find(notebook=>notebook.id===saved!.activeMarkdownNotebookId);
+        if(target&&(target.notebook_type==="free-notes"||target.notebook_type==="diary")) {
+          setActiveNotebookId(null);
+          setActiveMarkdownNotebookId(target.id);
+          setView(savedView);
+          restored=true;
+        }
+      }
+    }
+
+    if(!restored) {
+      setActiveNotebookId(null);
+      setActiveMarkdownNotebookId(null);
+      setView("planner");
+    }
+    setNavigationRestoredUserId(user.id);
+  },[user,libraryReadyUserId,navigationRestoredUserId,notebooks]);
+
+  useEffect(()=>{
+    if(!user||libraryReadyUserId!==user.id||navigationRestoredUserId!==user.id)return;
+    const snapshot:NavigationSnapshot={
+      version:1,
+      userId:user.id,
+      activeNotebookId,
+      activeMarkdownNotebookId,
+      view,
+      plannerPage,
+      date,
+      monthCursor
+    };
+    try {
+      window.sessionStorage.setItem(navigationStorageKey(user.id),JSON.stringify(snapshot));
+    } catch {
+      // Navigation restoration is optional when browser storage is unavailable.
+    }
+  },[user,libraryReadyUserId,navigationRestoredUserId,activeNotebookId,activeMarkdownNotebookId,view,plannerPage,date,monthCursor]);
 
   useEffect(()=>{
     if(!user||activeNotebookId||activeMarkdownNotebookId)return;
@@ -618,6 +736,7 @@ export default function Planner() {
     if(!client)return;
     if(hydrated)await saveNow(entry);
     if(!await saveSettingsNow())return;
+    try { window.sessionStorage.removeItem(navigationStorageKey(user?.id??"")); } catch {}
     await client.auth.signOut();setUser(null);setView("planner");setNotebookTypeChosen(false);setActiveMarkdownNotebookId(null);setNotebookTypeNotice("");
   }
 
@@ -638,6 +757,7 @@ export default function Planner() {
         throw new Error(detail||"계정 삭제 요청에 실패했습니다.");
       }
       if(!data?.success) throw new Error(data?.error||"계정 삭제를 완료하지 못했습니다.");
+      try { window.sessionStorage.removeItem(navigationStorageKey(user.id)); } catch {}
       await client.auth.signOut({scope:"local"});
       authenticatedUser.current=null;
       pendingAuthUser.current=null;
