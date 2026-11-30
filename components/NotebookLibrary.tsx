@@ -139,7 +139,7 @@ export default function NotebookLibrary({userId,email,themeStyle,darkMode,onDark
     let savedFolderKey="all";
     try {
       const saved=window.sessionStorage.getItem(storageKey);
-      if(saved==="all"||saved==="unfiled"||folders.some(folder=>folder.id===saved)) {
+      if(saved==="all"||saved==="unfiled"||(saved!==null&&folders.some(folder=>folder.id===saved))) {
         savedFolderKey=saved;
       }else if(saved) {
         window.sessionStorage.removeItem(storageKey);
