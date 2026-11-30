@@ -467,6 +467,7 @@ export default function MarkdownDiary({
   notebookTitle,
   notebooks,
   folders,
+  onFolderSelect,
   onOpenNotebook,
   themeStyle,
   theme,
