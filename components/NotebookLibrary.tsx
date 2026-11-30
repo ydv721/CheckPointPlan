@@ -98,14 +98,14 @@ function NotebookCoverPreview({notebook,photoUrls}:{notebook:NotebookRecord;phot
         fontSize:Math.max(4,(item.size??12)*.48),
         transform:"translate(-50%,-50%)",
         rotate:Number.isFinite(rotation)&&rotation!==0?String(rotation)+"deg":"none",
-        ...(item.kind==="text"?{
+        ...(item.kind==="photo"?{width:String(item.width??40)+"%"}:item.kind==="text"?{
           width:String(item.width??76)+"%",
           height:String(item.height??20)+"%",
           color:item.color||undefined,
           fontWeight:item.weight??800
         }:{})
       };
-      return <span key={item.id} className={"placed-sticker placed-object "+(item.kind==="text"?"placed-text":"placed-decor")} style={itemStyle}>
+      return <span key={item.id} className={"placed-sticker placed-object "+(item.kind==="photo"?"placed-photo":item.kind==="text"?"placed-text":"placed-decor")} style={itemStyle}>
         {item.kind==="text"
           ? <span className="placed-text-content">{item.value}</span>
           : item.kind==="photo"
