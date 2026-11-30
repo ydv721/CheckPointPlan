@@ -541,9 +541,9 @@ export default function MarkdownDiary({
     const editor = leftEditorRef.current;
     if (!editor) return;
     const stickyLayer = editor.parentElement?.querySelector<HTMLElement>(".free-note-sticky-layer");
+    const stickyLayerTop = stickyLayer?.getBoundingClientRect().top ?? 0;
     const imageBottom = Array.from(stickyLayer?.querySelectorAll<HTMLElement>(".free-note-image-sticker") ?? []).reduce((bottom, sticker) => {
-      const top = Number.parseFloat(sticker.style.top) || 0;
-      return Math.max(bottom, top + sticker.offsetHeight);
+      return Math.max(bottom, sticker.getBoundingClientRect().bottom - stickyLayerTop);
     }, 0);
     const currentSpacer = Number.parseFloat(editor.style.getPropertyValue("--free-note-annotation-spacer")) || 0;
     const contentHeight = Math.max(1, editor.scrollHeight - currentSpacer);
