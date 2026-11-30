@@ -56,6 +56,7 @@ type Props = {
   notebookTitle: string;
   notebooks: SidebarNotebook[];
   folders: SidebarFolder[];
+  onFolderSelect: (folderKey: string) => void;
   onOpenNotebook: (notebookId: string) => Promise<void>;
   themeStyle: CSSProperties;
   theme: ThemeName;
@@ -634,6 +635,7 @@ export default function PictureDiary({
             themeStyle={themeStyle}
             notebooks={notebooks}
             folders={folders}
+            onFolderSelect={onFolderSelect}
             currentNotebookId={notebookId}
             onOpenNotebook={nextNotebookId => {
               if (nextNotebookId === notebookId) return;
