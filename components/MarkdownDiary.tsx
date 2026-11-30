@@ -540,10 +540,23 @@ export default function MarkdownDiary({
     if (isComposingRef.current) return;
     const editor = leftEditorRef.current;
     if (!editor) return;
-    const nextHeight = Math.max(1, editor.scrollHeight, editor.clientHeight);
+    const stickyLayer = editor.parentElement?.querySelector<HTMLElement>(".free-note-sticky-layer");
+    const imageBottom = Array.from(stickyLayer?.querySelectorAll<HTMLElement>(".free-note-image-sticker") ?? []).reduce((bottom, sticker) => {
+      const top = Number.parseFloat(sticker.style.top) || 0;
+      return Math.max(bottom, top + sticker.offsetHeight);
+    }, 0);
+    const currentSpacer = Number.parseFloat(editor.style.getPropertyValue("--free-note-annotation-spacer")) || 0;
+    const contentHeight = Math.max(1, editor.scrollHeight - currentSpacer);
+    const nextSpacer = Math.max(0, imageBottom + 24 - contentHeight);
+    editor.style.setProperty("--free-note-annotation-spacer", nextSpacer + "px");
+    const nextHeight = Math.max(1, contentHeight + nextSpacer, editor.clientHeight);
     setDrawingCanvasHeight(current => current === nextHeight ? current : nextHeight);
     setDrawingScrollTop(current => current === editor.scrollTop ? current : editor.scrollTop);
   }, []);
+
+  useEffect(() => {
+    syncDrawingCanvasMetrics();
+  }, [currentPageAnnotations.images, imageStickerPreview, syncDrawingCanvasMetrics]);
 
   useEffect(() => {
     setActivePageIndex(0);
@@ -1124,7 +1137,8 @@ export default function MarkdownDiary({
         event.clientY - (interaction.centerY ?? 0)
       );
       const ratio = distance / Math.max(8, interaction.startDistance ?? distance);
-      interaction.currentWidth = Math.max(10, Math.min(70, interaction.startWidth * ratio));
+      const maxWidth = Math.max(10, Math.min(100, Math.min(interaction.currentX, 1000 - interaction.currentX) / 5));
+      interaction.currentWidth = Math.max(10, Math.min(maxWidth, interaction.startWidth * ratio));
     }
 
     setImageStickerPreview({
@@ -2608,7 +2622,7 @@ export default function MarkdownDiary({
                                 onPointerUp={finishImageStickerInteraction}
                                 onPointerCancel={finishImageStickerInteraction}
                               >
-                                <img src={sticker.src} alt={sticker.alt} draggable={false}/>
+                                <img src={sticker.src} alt={sticker.alt} draggable={false} onLoad={syncDrawingCanvasMetrics}/>
                                 {drawingMode ? (
                                   <>
                                     <button
