@@ -15,7 +15,7 @@ export type Entry = {
   memo: string;
   timetable: Timetable;
 };
-export type CoverItem = { id: string; kind: "sticker" | "photo" | "text"; value: string; x: number; y: number; size: number; rotation?: number; width?: number; height?: number; color?: string; weight?: number };
+export type CoverItem = { id: string; kind: "sticker" | "photo" | "text"; value: string; x: number; y: number; size: number; rotation?: number; width?: number; height?: number; aspectRatio?: number; color?: string; weight?: number };
 export type CoverPattern = "none" | "grid" | "dots" | "stripes" | "polaroid";
 export type MonthEntry = { note: string; important: boolean; stickers: string[] };
 export type Cover = { subtitle: string; subtitleConverted?: boolean; items: CoverItem[]; backgroundColor?: string; backgroundImage?: string; backgroundPattern?: CoverPattern; patternColor?: string; patternThickness?: number; backgroundPositionX?: number; backgroundPositionY?: number; monthEntries?: Record<string, MonthEntry>; monthMemos?: Record<string, string> };
