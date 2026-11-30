@@ -28,6 +28,7 @@ export type NotebookFolder = {
 };
 
 type Props = {
+  userId: string;
   email: string;
   themeStyle: CSSProperties;
   darkMode: boolean;
@@ -116,7 +117,7 @@ function NotebookCoverPreview({notebook,photoUrls}:{notebook:NotebookRecord;phot
   </span>;
 }
 
-export default function NotebookLibrary({email,themeStyle,darkMode,onDarkModeChange,notebooks,folders,coverPhotoUrls,loading,notice,onCreate,onCreateFolder,onRenameFolder,onDeleteFolder,onMoveNotebook,onOpen,onDelete,onRename,onSignOut,onDeleteAccount}:Props) {
+export default function NotebookLibrary({userId,email,themeStyle,darkMode,onDarkModeChange,notebooks,folders,coverPhotoUrls,loading,notice,onCreate,onCreateFolder,onRenameFolder,onDeleteFolder,onMoveNotebook,onOpen,onDelete,onRename,onSignOut,onDeleteAccount}:Props) {
   const [deleteTarget,setDeleteTarget]=useState<NotebookRecord|null>(null);
   const [deleting,setDeleting]=useState(false);
   const [deleteToast,setDeleteToast]=useState<{message:string;id:number}|null>(null);
@@ -125,10 +126,40 @@ export default function NotebookLibrary({email,themeStyle,darkMode,onDarkModeCha
   const [renaming,setRenaming]=useState(false);
   const [renameError,setRenameError]=useState("");
   const [selectedFolderKey,setSelectedFolderKey]=useState("all");
+  const [folderSelectionRestored,setFolderSelectionRestored]=useState(false);
   const [folderDeleteTarget,setFolderDeleteTarget]=useState<NotebookFolder|null>(null);
   const [folderDeleting,setFolderDeleting]=useState(false);
   const [moveTargetNotebookId,setMoveTargetNotebookId]=useState<string|null>(null);
   const [movingNotebookId,setMovingNotebookId]=useState<string|null>(null);
+
+  useEffect(()=>{
+    if(loading||folderSelectionRestored)return;
+
+    const storageKey=`checkpoint-library-folder:${userId}`;
+    let savedFolderKey="all";
+    try {
+      const saved=window.sessionStorage.getItem(storageKey);
+      if(saved==="all"||saved==="unfiled"||folders.some(folder=>folder.id===saved)) {
+        savedFolderKey=saved;
+      }else if(saved) {
+        window.sessionStorage.removeItem(storageKey);
+      }
+    } catch {
+      // Keep the default folder when browser storage is unavailable.
+    }
+
+    setSelectedFolderKey(savedFolderKey);
+    setFolderSelectionRestored(true);
+  },[userId,loading,folders,folderSelectionRestored]);
+
+  useEffect(()=>{
+    if(!folderSelectionRestored)return;
+    try {
+      window.sessionStorage.setItem(`checkpoint-library-folder:${userId}`,selectedFolderKey);
+    } catch {
+      // Folder selection remains available for the current session.
+    }
+  },[userId,selectedFolderKey,folderSelectionRestored]);
 
   useEffect(()=>{
     if(!moveTargetNotebookId)return;
