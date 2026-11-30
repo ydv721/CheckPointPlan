@@ -277,6 +277,7 @@ export default function PictureDiary({
   notebookTitle,
   notebooks,
   folders,
+  onFolderSelect,
   onOpenNotebook,
   themeStyle,
   theme,
