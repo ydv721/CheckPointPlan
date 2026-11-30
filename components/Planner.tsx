@@ -1126,6 +1126,8 @@ export default function Planner() {
   }
   if(!activeNotebookId)return <>
     <NotebookLibrary
+      key={user.id}
+      userId={user.id}
       email={user.email??""}
       themeStyle={libraryThemeStyle}
       darkMode={libraryDarkMode}
