@@ -13806,3 +13806,6 @@ textarea::placeholder,
   grid-template-columns:minmax(0,1fr) minmax(0,1fr) max-content minmax(0,1fr) !important;
   column-gap:1.5px !important;
 }
+.picture-diary-book-frame .diary-time-value .diary-time-period {
+  margin-right:1.5px !important;
+}
