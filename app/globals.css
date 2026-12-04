@@ -13799,3 +13799,10 @@ textarea::placeholder,
 .app-shell[data-theme="blue"] .planner-index-tab[aria-selected="true"] {
   color: #171044 !important;
 }
+
+
+/* Picture Diary: separate AM/PM and numeric time buttons for clearer spacing. */
+.picture-diary-book-frame .diary-time-value {
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) 10px minmax(0,1fr) !important;
+  column-gap:6px !important;
+}
