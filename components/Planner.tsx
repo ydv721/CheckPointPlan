@@ -1399,14 +1399,14 @@ export default function Planner() {
             </div>
             <div className="todo-list">{entry.todos.slice(0,7).map((todo,idx)=>{
               const todoStatus:TodoStatus=todo.status??(todo.checked?"done":"todo");
-              const statusLabel=todoStatus==="todo"?"시작 전":todoStatus==="doing"?"진행 중":"완료";
+              const statusLabel=todoStatus==="todo"?"미완료":todoStatus==="doing"?"부분 완료":"완료";
               return <div className="todo-row" key={todo.id}>
                 <span className="todo-number">{String(idx+1).padStart(2,"0")}</span>
                 <input className={todoStatus==="done"?"todo-text checked":"todo-text"} value={todo.title}
                   onChange={e=>updateTodo(todo.id,{title:e.target.value})} aria-label={`${idx+1}번째 할 일`}/>
                 
                 <button type="button" className={`todo-status todo-status-${todoStatus}`} aria-label={`${idx+1}번째 할 일 상태: ${statusLabel}. 클릭하여 변경`} title={statusLabel} aria-pressed={todoStatus==="done"} onClick={()=>cycleTodoStatus(todo.id)}>
-                  {todoStatus==="todo"?"○":todoStatus==="doing"?"△":"X"}
+                  {todoStatus==="done"?"O":todoStatus==="doing"?"△":"X"}
                 </button>
               </div>;
             })}</div></div>
