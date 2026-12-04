@@ -13948,3 +13948,12 @@ textarea::placeholder,
   z-index:1 !important;
   filter:none !important;
 }
+
+
+
+/* Picture Diary: remove the rectangular fill behind the selected weather icon. */
+.picture-diary-book-frame .diary-weather-options > button.diary-weather-option.is-active,
+.picture-diary-book-frame .diary-weather-options > button.diary-weather-option.is-active span,
+.picture-diary-book-frame .diary-weather-options > button.diary-weather-option.is-active::before {
+  background:transparent !important;
+}
