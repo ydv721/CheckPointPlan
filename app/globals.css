@@ -13823,10 +13823,31 @@ textarea::placeholder,
 }
 
 
-/* Picture Diary: give the title input a little more vertical room. */
+/* Picture Diary: set the title field to 55px and keep the following drawing 10px away. */
+.picture-diary-book-frame > .diary-left-page {
+  gap:10px !important;
+}
+
+.picture-diary-book-frame > .diary-left-page > .diary-title-field {
+  padding-bottom:0 !important;
+  border-bottom:0 !important;
+  margin:0 !important;
+}
+
 .picture-diary-book-frame .diary-title-field input {
-  min-height:44px !important;
-  padding:12px 12px !important;
+  box-sizing:border-box !important;
+  height:55px !important;
+  min-height:55px !important;
+  padding:12px !important;
+}
+
+/* Keep exactly 10px between weather/time cards and the journal writing area. */
+.picture-diary-book-frame > .diary-right-page {
+  gap:10px !important;
+}
+
+.picture-diary-book-frame > .diary-right-page > .diary-daily-info {
+  margin-bottom:0 !important;
 }
 
 
