@@ -108,6 +108,12 @@ function entrySnapshot(entry: DiaryEntry) {
   });
 }
 
+function readJournalContent(editor: HTMLDivElement) {
+  const serialized = htmlToMarkdown(editor.innerHTML);
+  if (serialized) return serialized;
+  return editor.innerText.replace(/\u00a0/g, " ").trim();
+}
+
 type Meridiem = "AM" | "PM";
 const DIARY_TIME_ROW_HEIGHT = 30;
 
@@ -549,12 +555,6 @@ export default function PictureDiary({
     drawingPanRef.current = null;
     suppressDrawingClickRef.current = false;
     event.currentTarget.style.cursor = "grab";
-  }
-
-  function readJournalContent(editor: HTMLDivElement) {
-    const serialized = htmlToMarkdown(editor.innerHTML);
-    if (serialized) return serialized;
-    return editor.innerText.replace(/\u00a0/g, " ").trim();
   }
 
   function updateJournalContent() {
