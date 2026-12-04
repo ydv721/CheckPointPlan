@@ -681,8 +681,9 @@ export default function Planner() {
           try { window.localStorage.removeItem(draftKey); } catch {}
         }
         const {error:notebookError}=await client.from("notebooks").update({updated_at:updatedAt}).eq("id",notebookId).eq("user_id",userId);
-        if(notebookError)throw notebookError;
-        setNotebooks(currentNotebooks=>currentNotebooks.map(notebook=>notebook.id===notebookId?{...notebook,updated_at:updatedAt}:notebook));
+        if(!notebookError){
+          setNotebooks(currentNotebooks=>currentNotebooks.map(notebook=>notebook.id===notebookId?{...notebook,updated_at:updatedAt}:notebook));
+        }
         if(activeNotebookIdRef.current===notebookId&&entryRef.current.date===current.date){
           setStatus(JSON.stringify(entryRef.current)===snapshot?"자동 저장되었습니다.":"변경 내용은 5분마다 자동 저장됩니다.");
         }
