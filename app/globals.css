@@ -13699,13 +13699,33 @@ textarea::placeholder,
   filter: none !important;
 }
 
-/* Soften grid patterns on covers and the Picture Diary journal page. */
+/* Further soften graph-paper grids consistently across the site. */
 .cover-pattern-grid {
-  opacity: .34 !important;
+  opacity: .18 !important;
+}
+
+.cover-pattern-preview-grid {
+  opacity: .62 !important;
+}
+
+.markdown-free-note-section .markdown-editor-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--line) 18%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--line) 18%, transparent) 1px, transparent 1px) !important;
 }
 
 .picture-diary-book-frame .diary-journal-paper .markdown-editor-grid {
   background-image:
-    linear-gradient(to right, color-mix(in srgb, var(--line) 24%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, var(--line) 24%, transparent) 1px, transparent 1px) !important;
+    linear-gradient(to right, color-mix(in srgb, var(--line) 12%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--line) 12%, transparent) 1px, transparent 1px) !important;
+}
+
+.sketch-canvas-stage {
+  background-image: radial-gradient(color-mix(in srgb, var(--line) 14%, transparent) .8px, transparent .8px) !important;
+}
+
+.auth-cover {
+  background-image:
+    linear-gradient(to right, rgba(255,255,255,.12) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255,255,255,.12) 1px, transparent 1px) !important;
 }
