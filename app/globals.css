@@ -13811,3 +13811,11 @@ textarea::placeholder,
   justify-self:start !important;
   margin-right:0 !important;
 }
+
+
+/* Picture Diary: make the hour-minute colon darker and clearer. */
+.picture-diary-book-frame .diary-time-value .diary-time-colon {
+  color: var(--ink) !important;
+  opacity: 1 !important;
+  font-weight: 850 !important;
+}
