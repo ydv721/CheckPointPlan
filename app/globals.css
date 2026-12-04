@@ -14191,3 +14191,15 @@ textarea::placeholder,
   box-sizing: border-box !important;
   pointer-events: none !important;
 }
+
+
+/* Complete the visible outline on the MONTH tab's shadow-facing edges. */
+.workspace-canvas .planner-index-tabs > .planner-index-tab:first-child[aria-selected="true"] {
+  border-right: 1px solid var(--ink) !important;
+  border-bottom: 1px solid var(--ink) !important;
+}
+
+/* Restore a clear top edge on the DAY tab. */
+.workspace-canvas .planner-index-tabs > .planner-index-tab:last-child {
+  border-top: 1px solid var(--ink) !important;
+}
