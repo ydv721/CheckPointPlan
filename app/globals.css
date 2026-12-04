@@ -13826,3 +13826,59 @@ textarea::placeholder,
   min-height:44px !important;
   padding:12px 12px !important;
 }
+
+
+/* Picture Diary: keep MEMO and REFLECTION on the left page and expand the journal. */
+@media (min-width:781px) {
+  .picture-diary-book-frame > .diary-left-page {
+    gap:10px !important;
+  }
+
+  .picture-diary-book-frame > .diary-left-page > .picture-diary-drawing-area {
+    flex:1 1 0 !important;
+    min-height:220px !important;
+    max-height:none !important;
+  }
+
+  .picture-diary-book-frame > .diary-left-page > .diary-bottom-panels {
+    flex:0 0 116px !important;
+    min-height:108px !important;
+  }
+
+  .picture-diary-book-frame > .diary-right-page > .diary-journal-section {
+    flex:1 1 0 !important;
+    min-height:0 !important;
+  }
+
+  .picture-diary-book-frame .diary-journal-paper {
+    flex:1 1 0 !important;
+    min-height:0 !important;
+  }
+}
+
+@media (max-width:780px) {
+  .picture-diary-book-frame > .diary-left-page {
+    min-height:760px !important;
+    gap:10px !important;
+  }
+
+  .picture-diary-book-frame > .diary-left-page > .diary-bottom-panels {
+    flex:0 0 160px !important;
+    min-height:160px !important;
+  }
+}
+
+@media (max-width:520px) {
+  .picture-diary-book-frame > .diary-left-page {
+    min-height:760px !important;
+  }
+
+  .picture-diary-book-frame > .diary-left-page > .diary-bottom-panels {
+    flex:0 0 auto !important;
+    min-height:230px !important;
+  }
+
+  .picture-diary-book-frame > .diary-left-page > .diary-bottom-panels .diary-small-writing-panel {
+    min-height:110px !important;
+  }
+}
