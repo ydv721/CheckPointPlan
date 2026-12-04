@@ -9515,6 +9515,8 @@ body:has(.sketch-workspace) .app-sidebar-panel::-webkit-scrollbar-thumb:hover {
 .diary-weather-option.is-active {
   opacity:1;
   transform:translateY(-1px);
+  border:1px solid var(--accent);
+  background:color-mix(in srgb,var(--accent) 10%,transparent);
 }
 .diary-weather-option.is-active span {
   filter:none;
