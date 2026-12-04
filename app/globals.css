@@ -13905,3 +13905,18 @@ textarea::placeholder,
     min-height:110px !important;
   }
 }
+
+/* Picture Diary: improve title readability and make the selected weather unmistakable. */
+.picture-diary-book-frame .diary-title-field input,
+.picture-diary-book-frame .diary-title-field input::placeholder {
+  font-size:16px !important;
+}
+
+.picture-diary-book-frame .diary-weather-option.is-active {
+  box-sizing:border-box !important;
+  border:2px solid var(--ink) !important;
+  border-radius:8px !important;
+  background:color-mix(in srgb,var(--ink) 7%,var(--soft)) !important;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 12%,transparent) !important;
+  opacity:1 !important;
+}
