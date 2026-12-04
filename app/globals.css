@@ -13637,3 +13637,54 @@ textarea::placeholder,
 .app-sidebar-folder-inline-form button:not(:disabled) {
   opacity: .9;
 }
+
+
+/* Remove notebook wire rings from planner, picture diary, and cover editor. */
+.book-spine,
+.spiral-binding {
+  display: none !important;
+}
+
+/* Subtle directional shadows: only to the right (east) and bottom (south). */
+:root {
+  --checkpoint-card-shadow: 3px 3px 0 color-mix(in srgb, var(--ink) 18%, transparent);
+}
+
+.time-grid-wrap,
+.color-guide-list,
+.memo-section textarea,
+.free-note-paper,
+.cover-layout,
+.cover-art,
+.picture-diary-book-frame .diary-title-field input,
+.picture-diary-book-frame .picture-diary-drawing-area,
+.picture-diary-book-frame .diary-weather-group,
+.picture-diary-book-frame .diary-time-field,
+.picture-diary-book-frame .diary-journal-paper,
+.picture-diary-book-frame .diary-small-writing-panel {
+  box-shadow: var(--checkpoint-card-shadow) !important;
+}
+
+/* Preserve the card shadow while retaining the drawing area's hover cue. */
+.picture-diary-book-frame .picture-diary-drawing-area:hover:not(:disabled) {
+  box-shadow:
+    var(--checkpoint-card-shadow),
+    inset 0 0 0 2px color-mix(in srgb, var(--accent) 10%, transparent) !important;
+}
+
+/* The cover itself now uses the same crisp south-east edge shadow. */
+.spiral-cover {
+  filter: none !important;
+}
+
+/* Soften every user-selectable grid pattern, including saved cover thumbnails. */
+.cover-pattern-grid {
+  opacity: .34 !important;
+}
+
+/* Lighten the square grid in Picture Diary's journal writing area. */
+.picture-diary-book-frame .diary-journal-paper .markdown-editor-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--line) 24%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--line) 24%, transparent) 1px, transparent 1px) !important;
+}
