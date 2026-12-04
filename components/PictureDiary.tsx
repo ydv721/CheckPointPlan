@@ -432,8 +432,20 @@ export default function PictureDiary({
 
   const saveCurrentEntry = useCallback(async () => {
     if (loading) return false;
-    return await persistEntry(entryRef.current);
-  }, [loading, persistEntry]);
+
+    const current = entryRef.current;
+    const editor = editorRef.current;
+    const latest = editor && editor.dataset.entryDate === date
+      ? { ...current, journal_content: readJournalContent(editor) }
+      : current;
+
+    if (latest !== current && latest.journal_content !== current.journal_content) {
+      entryRef.current = latest;
+      setEntry(latest);
+    }
+
+    return await persistEntry(latest);
+  }, [date, loading, persistEntry]);
 
   async function leaveDiary(action: () => Promise<void>) {
     if (!(await saveCurrentEntry())) return;
@@ -447,11 +459,9 @@ export default function PictureDiary({
   }
 
   function updateEntry(patch: Partial<DiaryEntry>) {
-    setEntry(current => {
-      const next = { ...current, ...patch };
-      entryRef.current = next;
-      return next;
-    });
+    const next = { ...entryRef.current, ...patch };
+    entryRef.current = next;
+    setEntry(next);
   }
 
   function updateDrawingHover(event: ReactPointerEvent<HTMLButtonElement>) {
@@ -541,9 +551,15 @@ export default function PictureDiary({
     event.currentTarget.style.cursor = "grab";
   }
 
+  function readJournalContent(editor: HTMLDivElement) {
+    const serialized = htmlToMarkdown(editor.innerHTML);
+    if (serialized) return serialized;
+    return editor.innerText.replace(/\u00a0/g, " ").trim();
+  }
+
   function updateJournalContent() {
     const editor = editorRef.current;
-    if (editor) updateEntry({ journal_content: htmlToMarkdown(editor.innerHTML) });
+    if (editor) updateEntry({ journal_content: readJournalContent(editor) });
   }
 
   async function replaceDrawing(file: File, drawingState: SketchDocument | null) {
