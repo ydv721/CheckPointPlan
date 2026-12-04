@@ -625,7 +625,7 @@ export default function PictureDiary({
   }
 
   return (
-    <div className="app-shell planner-view picture-diary-shell" style={themeStyle}>
+    <div className="app-shell planner-view picture-diary-shell" data-theme={theme} style={themeStyle}>
       <SiteHeader
         diaryTitle={notebookTitle}
         onBrandClick={() => { void leaveDiary(onBack); }}
