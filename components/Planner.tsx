@@ -1061,7 +1061,7 @@ export default function Planner() {
     if(!markdownNotebook||!settingsHydrated)return <div className="boot-screen"><AppIcon/><h1>CHECKPOINT</h1><p>다이어리 설정을 불러오는 중입니다...</p></div>;
 
     if(view==="cover")return <>
-      <div className="app-shell cover-view" style={vars}>
+      <div className="app-shell cover-view" data-theme={theme} style={vars}>
         <SiteHeader
           diaryTitle={markdownNotebook.title}
           onBrandClick={()=>setView("planner")}
@@ -1171,7 +1171,7 @@ export default function Planner() {
       }}
     />}
   </>;
-  return <div className={view==="planner"?"app-shell planner-view":"app-shell cover-view"} style={vars}>
+  return <div className={view==="planner"?"app-shell planner-view":"app-shell cover-view"} data-theme={theme} style={vars}>
     <SiteHeader
       diaryTitle={notebooks.find(notebook=>notebook.id===activeNotebookId)?.title ?? ""}
       onBrandClick={()=>setView("planner")}
