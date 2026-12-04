@@ -610,14 +610,19 @@ export default function Planner() {
     const version=++saveVersion.current;
     const updatedAt=new Date().toISOString();
     setStatus("자동 저장 중입니다.");
-    const {error}=await client.from("planner_entries").upsert({
+    const {data:savedRow,error}=await client.from("planner_entries").upsert({
       user_id:user.id,notebook_id:activeNotebookId,entry_date:current.date,date_label:formatDateLabel(current.date),dday:current.dday,header_label:current.headerLabel,
       header_value:current.headerValue,focus:JSON.stringify(current.focusItems),keypoint:current.freeNote,
       todos:current.todos,memo:current.memo,timetable:current.timetable,color_labels:current.colorLabels,updated_at:updatedAt
-    },{onConflict:"notebook_id,entry_date"});
+    },{onConflict:"notebook_id,entry_date"}).select("keypoint").single();
     if(version!==saveVersion.current)return;
-    if(error){setStatus("저장하지 못했습니다. 다시 시도해 주세요.");setAlert(`기록 저장에 실패했습니다: ${error.message}`);}
-    else{
+    if(error){
+      setStatus("저장하지 못했습니다. 다시 시도해 주세요.");
+      setAlert(`기록 저장에 실패했습니다: ${error.message}`);
+    }else if((savedRow?.keypoint??"")!==current.freeNote){
+      setStatus("프리노트 저장을 확인하지 못했습니다.");
+      setAlert("프리노트 저장 결과가 입력 내용과 다릅니다. 다시 시도해 주세요.");
+    }else{
       await client.from("notebooks").update({updated_at:updatedAt}).eq("id",activeNotebookId).eq("user_id",user.id);
       setNotebooks(currentNotebooks=>currentNotebooks.map(notebook=>notebook.id===activeNotebookId?{...notebook,updated_at:updatedAt}:notebook));
       lastSaved.current=currentJson;
@@ -642,6 +647,12 @@ export default function Planner() {
     if(!hydrated||JSON.stringify(entry)===lastSaved.current)return;
     setStatus("변경 내용은 5분마다 자동 저장됩니다.");
   },[entry,hydrated]);
+
+  useEffect(()=>{
+    if(!hydrated||!activeNotebookId)return;
+    const timer=window.setTimeout(()=>void saveNow(entryRef.current),900);
+    return()=>window.clearTimeout(timer);
+  },[entry.freeNote,hydrated,activeNotebookId,saveNow]);
 
   useEffect(()=>{
     if(!client||!user||!activeSettingsNotebookId||!settingsHydrated)return;
@@ -731,7 +742,7 @@ export default function Planner() {
 
   async function signOut() {
     if(!client)return;
-    if(hydrated)await saveNow(entry);
+    if(hydrated)await saveNow(entryRef.current);
     if(!await saveSettingsNow())return;
     try { window.sessionStorage.removeItem(navigationStorageKey(user?.id??"")); } catch {}
     await client.auth.signOut();setUser(null);setView("planner");setNotebookTypeChosen(false);setActiveMarkdownNotebookId(null);setNotebookTypeNotice("");
@@ -821,7 +832,7 @@ export default function Planner() {
   }
   async function navigateDate(nextDate:string) {
     if(!/^\d{4}-\d{2}-\d{2}$/.test(nextDate))return;
-    await saveNow(entry);
+    await saveNow(entryRef.current);
     setDate(nextDate);
     setMonthCursor(nextDate.slice(0,7));
   }
@@ -832,7 +843,7 @@ export default function Planner() {
     void navigateDate(nextDate);
   }
   function openMonthDay(dayKey:string) {
-    void saveNow(entry);
+    void saveNow(entryRef.current);
     setDate(dayKey);
     setMonthCursor(dayKey.slice(0,7));
     setPlannerPage("day");
@@ -875,7 +886,7 @@ export default function Planner() {
   }
 
   async function openNotebookList() {
-    if(hydrated) await saveNow(entry);
+    if(hydrated) await saveNow(entryRef.current);
     if(!await saveSettingsNow())return;
     setLibraryRefresh(value=>value+1);
     setActiveNotebookId(null);
@@ -1037,7 +1048,7 @@ export default function Planner() {
       setNotebookTypeNotice(NOTEBOOK_LABELS[notebook.notebook_type]+" 편집 화면은 다음 단계에서 연결할게.");
       return;
     }
-    if(activeNotebookId && hydrated) await saveNow(entry);
+    if(activeNotebookId && hydrated) await saveNow(entryRef.current);
     if(!await saveSettingsNow())return;
     if(notebook.notebook_type==="free-notes"||notebook.notebook_type==="diary"){
       setNotebookTypeNotice("");
@@ -1412,7 +1423,18 @@ export default function Planner() {
             })}</div></div>
             <div className="paper-section key-section"><div className="section-heading"><span>FREE NOTE</span></div>
               <div className="free-note-paper">
-                <textarea className="free-note-input" rows={10} aria-label="자유롭게 작성하는 다이어리" value={entry.freeNote} onChange={e=>setEntry(current=>({...current,freeNote:e.target.value}))}/>
+                <textarea
+                  className="free-note-input"
+                  rows={10}
+                  aria-label="자유롭게 작성하는 다이어리"
+                  value={entry.freeNote}
+                  onChange={event=>{
+                    const next={...entry,freeNote:event.currentTarget.value};
+                    entryRef.current=next;
+                    setEntry(next);
+                  }}
+                  onBlur={()=>{void saveNow(entryRef.current);}}
+                />
               </div>
             </div>
             
