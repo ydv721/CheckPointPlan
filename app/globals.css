@@ -13819,3 +13819,10 @@ textarea::placeholder,
   opacity: 1 !important;
   font-weight: 850 !important;
 }
+
+
+/* Picture Diary: give the title input a little more vertical room. */
+.picture-diary-book-frame .diary-title-field input {
+  min-height:44px !important;
+  padding:12px 12px !important;
+}
