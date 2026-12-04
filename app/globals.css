@@ -13910,6 +13910,7 @@ textarea::placeholder,
 .picture-diary-book-frame .diary-title-field input,
 .picture-diary-book-frame .diary-title-field input::placeholder {
   font-size:18px !important;
+  font-weight:700 !important;
 }
 
 .picture-diary-book-frame .diary-weather-option.is-active {
