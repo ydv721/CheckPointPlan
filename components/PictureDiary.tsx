@@ -751,6 +751,8 @@ export default function PictureDiary({
                     </span>
                   )}
                 </button>
+
+
               </section>
 
               <section className="paper-page right-page diary-right-page" aria-label="오늘의 일기">
