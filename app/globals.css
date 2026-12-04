@@ -13807,5 +13807,7 @@ textarea::placeholder,
   column-gap:1.5px !important;
 }
 .picture-diary-book-frame .diary-time-value .diary-time-period {
-  margin-right:1.5px !important;
+  width:calc(100% - 1.5px) !important;
+  justify-self:start !important;
+  margin-right:0 !important;
 }
