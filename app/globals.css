@@ -13496,3 +13496,126 @@ button.checkpoint-header-brand {
     padding: 26px 20px !important;
   }
 }
+
+
+/* Readability pass: strengthen default text and secondary copy without changing the Y2K palette. */
+body {
+  font-weight: 500;
+}
+
+/* Secondary descriptions and metadata should remain clearly readable. */
+.page-heading p,
+.cover-editor > p,
+.save-indicator,
+.page-loading,
+.section-heading small,
+.time-hour,
+.page-footer,
+.under-book,
+.settings-modal > p,
+.settings-bottom span,
+.header-page-info p,
+.todo-header .todo-save-status,
+.date-caption,
+.dday-caption,
+.notebook-library-heading p,
+.notebook-book-info > small,
+.notebook-library-empty > span,
+.notebook-library-results-heading span,
+.notebook-select-email,
+.notebook-select-heading p,
+.notebook-type-copy > span,
+.app-sidebar-folder-count,
+.app-sidebar-folder-select > small,
+.app-sidebar-folders-empty,
+.app-sidebar-current small,
+.app-sidebar-diary-tree-heading,
+.app-sidebar-tree-folder > small,
+.app-sidebar-tree-empty,
+.markdown-empty-state,
+.diary-right-footer,
+.sketch-topbar-center span,
+.cover-editor-help,
+.cover-empty-note,
+.month-page-footer,
+.month-sticker-empty,
+.notebook-delete-modal #notebook-delete-description,
+.delete-account-modal > p,
+.email-confirmed-description,
+.email-confirmed-note {
+  opacity: .86 !important;
+}
+
+/* Keep inactive navigation and secondary actions legible. */
+.nav-links button:not(.nav-active),
+.erase-btn:not(.selected),
+.notebook-book-folder,
+.app-sidebar-folder-add {
+  opacity: .84 !important;
+}
+
+/* Input hints are intentionally softer than entered text, but must not disappear. */
+input::placeholder,
+textarea::placeholder,
+.markdown-editor-grid:empty::before {
+  opacity: .62 !important;
+}
+
+.small-info-block input::placeholder,
+.small-info-block input.header-value-input::placeholder,
+.todo-text::placeholder,
+.focus-section textarea::placeholder,
+.key-section textarea::placeholder,
+.memo-section textarea::placeholder,
+.dday-field input::placeholder,
+.month-day-note::placeholder,
+.month-memo-note::placeholder,
+.diary-title-field input::placeholder,
+.diary-small-writing-panel textarea::placeholder,
+.markdown-free-note-section .markdown-editor-grid:empty::before,
+.diary-journal-paper .markdown-editor-grid:empty::before {
+  opacity: .62 !important;
+}
+
+/* Make diary names and supporting descriptions slightly stronger. */
+.notebook-book-title {
+  font-weight: 700;
+}
+.notebook-book-info > small,
+.notebook-library-heading p,
+.page-heading p,
+.header-page-info p,
+.notebook-select-heading p,
+.notebook-type-copy > span {
+  font-weight: 600;
+}
+.checkpoint-header-breadcrumb-home {
+  opacity: .84;
+  font-weight: 600;
+}
+.date-today {
+  opacity: .9;
+}
+.todo-number {
+  opacity: .9;
+}
+.todo-text.checked {
+  opacity: .62;
+}
+.markdown-toolbar-button {
+  opacity: .9;
+}
+.diary-field-label {
+  opacity: .9;
+}
+.picture-diary-book-frame .diary-title-field label,
+.picture-diary-book-frame .diary-field-label,
+.picture-diary-book-frame .diary-small-writing-panel .section-heading > span {
+  opacity: 1;
+}
+.month-day-cell.is-outside .month-day-date {
+  opacity: .6;
+}
+.app-sidebar-folder-inline-form input::placeholder {
+  opacity: .62 !important;
+}
