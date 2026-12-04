@@ -14033,3 +14033,63 @@ textarea::placeholder,
     border-radius: 0 0 8px 0 !important;
   }
 }
+
+
+/* Fix MONTH memo shadow: attach it to the visible writing card, not its transparent wrapper. */
+.month-memo-column > .month-memo-panel {
+  box-shadow: none !important;
+}
+
+.month-book-frame .month-memo-note {
+  box-shadow: 3px 3px 0 color-mix(in srgb, var(--ink) 18%, transparent) !important;
+}
+
+/* Keep MONTH / DAY tabs physically joined; highlight selection without shifting either tab. */
+.workspace-canvas .planner-index-tabs {
+  gap: 0 !important;
+  row-gap: 0 !important;
+  column-gap: 0 !important;
+  filter: drop-shadow(2px 3px 0 color-mix(in srgb, var(--ink) 24%, transparent)) !important;
+}
+
+.workspace-canvas .planner-index-tabs > .planner-index-tab {
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+  transform: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+.workspace-canvas .planner-index-tabs > .planner-index-tab:first-child {
+  border-radius: 0 9px 0 0 !important;
+  border-bottom: 0 !important;
+}
+
+.workspace-canvas .planner-index-tabs > .planner-index-tab:last-child {
+  border-radius: 0 0 9px 0 !important;
+  border-top: 0 !important;
+}
+
+.app-shell .workspace-canvas .planner-index-tabs > .planner-index-tab[aria-selected="true"] {
+  z-index: 2 !important;
+  transform: none !important;
+  border-color: var(--ink) !important;
+  background: var(--accent) !important;
+  color: var(--ink) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 18%, transparent) !important;
+}
+
+.workspace-canvas .planner-index-tabs > .planner-index-tab:not([aria-selected="true"]):hover {
+  transform: none !important;
+  background: color-mix(in srgb, var(--soft) 72%, var(--paper)) !important;
+}
+
+@media (max-width: 780px) {
+  .workspace-canvas .planner-index-tabs > .planner-index-tab:first-child {
+    border-radius: 0 8px 0 0 !important;
+  }
+
+  .workspace-canvas .planner-index-tabs > .planner-index-tab:last-child {
+    border-radius: 0 0 8px 0 !important;
+  }
+}
