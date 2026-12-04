@@ -13729,3 +13729,73 @@ textarea::placeholder,
     linear-gradient(to right, rgba(255,255,255,.12) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(255,255,255,.12) 1px, transparent 1px) !important;
 }
+
+
+/* Pink Y2K paper: use consistently dark, high-contrast text on every pink page. */
+.app-shell[data-theme="blue"] .paper-page,
+.app-shell[data-theme="blue"] .picture-diary-book-frame > .diary-left-page,
+.app-shell[data-theme="blue"] .picture-diary-book-frame > .diary-right-page,
+.app-shell[data-theme="blue"] .cover-layout {
+  color: #171044 !important;
+}
+
+.app-shell[data-theme="blue"] .paper-page :is(
+  h1, h2, h3, h4, p, span, strong, small, label,
+  button, input, textarea, select, a, li
+),
+.app-shell[data-theme="blue"] .picture-diary-book-frame .diary-left-page :is(
+  h1, h2, h3, h4, p, span, strong, small, label,
+  button, input, textarea, select, a, li
+),
+.app-shell[data-theme="blue"] .picture-diary-book-frame .diary-right-page :is(
+  h1, h2, h3, h4, p, span, strong, small, label,
+  button, input, textarea, select, a, li
+),
+.app-shell[data-theme="blue"] .cover-layout .cover-editor :is(
+  h1, h2, h3, h4, p, span, strong, small, label,
+  button, input, textarea, select, a, li
+) {
+  color: #171044 !important;
+}
+
+.app-shell[data-theme="blue"] .paper-page :is(
+  .page-footer, .month-page-footer, .section-heading small,
+  .time-hour, .todo-number, .todo-text.checked,
+  .month-day-cell.is-outside .month-day-date,
+  .date-caption, .dday-caption
+),
+.app-shell[data-theme="blue"] .picture-diary-book-frame .diary-left-page :is(
+  .diary-right-footer, .diary-field-label, .section-heading small
+),
+.app-shell[data-theme="blue"] .picture-diary-book-frame .diary-right-page :is(
+  .diary-right-footer, .diary-field-label, .section-heading small
+) {
+  opacity: 1 !important;
+}
+
+.app-shell[data-theme="blue"] .paper-page input::placeholder,
+.app-shell[data-theme="blue"] .paper-page textarea::placeholder,
+.app-shell[data-theme="blue"] .paper-page .markdown-editor-grid:empty::before,
+.app-shell[data-theme="blue"] .picture-diary-book-frame input::placeholder,
+.app-shell[data-theme="blue"] .picture-diary-book-frame textarea::placeholder,
+.app-shell[data-theme="blue"] .picture-diary-book-frame .markdown-editor-grid:empty::before {
+  color: #39305f !important;
+  opacity: .78 !important;
+}
+
+/* Keep task status colors distinct, but dark enough to read on pink. */
+.app-shell[data-theme="blue"] .todo-status-todo {
+  color: #315b91 !important;
+}
+.app-shell[data-theme="blue"] .todo-status-doing {
+  color: #356b42 !important;
+}
+.app-shell[data-theme="blue"] .todo-status-done {
+  color: #98485d !important;
+}
+
+/* Selected MONTH / DAY index tabs previously used pale pink text on pink. */
+.app-shell[data-theme="blue"] .planner-index-tab,
+.app-shell[data-theme="blue"] .planner-index-tab[aria-selected="true"] {
+  color: #171044 !important;
+}
