@@ -96,11 +96,8 @@ export default function AppSidebar({
   } as CSSProperties : themeStyle;
   const safeCustomColor = /^#[0-9a-fA-F]{6}$/.test(customColor) ? customColor : "#8b9ec4";
   const themeOptions: { value: ThemeName; label: string }[] = [
-    { value: "white", label: "White" },
-    { value: "pink", label: "Pink" },
-    { value: "blue", label: "Blue" },
-    { value: "black", label: "Black" },
-    { value: "custom", label: "Custom" }
+    { value: "blue", label: "기본 테마색" },
+    { value: "custom", label: "커스텀 테마색" }
   ];
 
   const clearHoverClose = () => {

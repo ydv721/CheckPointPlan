@@ -407,9 +407,7 @@ export default function Planner() {
         }));
         const savedCover:Cover={...defaultCover,...rawCover,subtitle:"",subtitleConverted:true,items:coverItems};
         const themeValue=ownSettings?.theme;
-        const safeTheme=themeValue&&Object.prototype.hasOwnProperty.call(themes,themeValue)
-          ?themeValue as ThemeName
-          :DEFAULT_NOTEBOOK_THEME;
+        const safeTheme:ThemeName=themeValue==="custom"?"custom":DEFAULT_NOTEBOOK_THEME;
         return {
           ...row,
           theme:safeTheme,
@@ -521,8 +519,7 @@ export default function Planner() {
     if(!user||activeNotebookId||activeMarkdownNotebookId)return;
     const metadata=user.user_metadata??{};
     const savedTheme=metadata.checkpoint_default_theme;
-    const nextTheme:ThemeName=typeof savedTheme==="string"&&Object.keys(themes).includes(savedTheme)
-      ?savedTheme as ThemeName:"blue";
+    const nextTheme:ThemeName=savedTheme==="custom"?"custom":DEFAULT_NOTEBOOK_THEME;
     const savedColor=typeof metadata.checkpoint_default_custom_color==="string"
       ?metadata.checkpoint_default_custom_color:"#8b9ec4";
     setTheme(nextTheme);
@@ -539,12 +536,11 @@ export default function Planner() {
 
       const metadata=user.user_metadata??{};
       const defaultTheme=metadata.checkpoint_default_theme;
-      const fallbackTheme:ThemeName=typeof defaultTheme==="string"&&Object.keys(themes).includes(defaultTheme)
-        ?defaultTheme as ThemeName:DEFAULT_NOTEBOOK_THEME;
+      const fallbackTheme:ThemeName=defaultTheme==="custom"?"custom":DEFAULT_NOTEBOOK_THEME;
       const defaultColor=typeof metadata.checkpoint_default_custom_color==="string"
         ?sanitizeHex(metadata.checkpoint_default_custom_color):DEFAULT_NOTEBOOK_CUSTOM_COLOR;
       const t=data?.theme;
-      const nextTheme:ThemeName=t&&Object.keys(themes).includes(t)?t as ThemeName:fallbackTheme;
+      const nextTheme:ThemeName=t==="custom"?"custom":fallbackTheme;
       const nextCustom=data?.custom_color||defaultColor;
       const savedCover:Partial<Cover>=data?.cover&&typeof data.cover==="object"
         ?data.cover as Partial<Cover>:{};
