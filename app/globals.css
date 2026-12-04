@@ -13929,14 +13929,14 @@ textarea::placeholder,
   position:absolute !important;
   z-index:0 !important;
   left:50% !important;
-  top:calc(50% - 4px) !important;
+  top:calc(50% - 1px) !important;
   width:100% !important;
   aspect-ratio:1 / 1 !important;
   height:auto !important;
   box-sizing:border-box !important;
   transform:translate(-50%,-50%) !important;
   border:2px solid var(--ink) !important;
-  border-radius:4px !important;
+  border-radius:8px !important;
   background:color-mix(in srgb,var(--ink) 7%,var(--soft)) !important;
   box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 12%,transparent) !important;
   pointer-events:none !important;
