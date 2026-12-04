@@ -111,8 +111,9 @@ function entrySnapshot(entry: DiaryEntry) {
 function readJournalContent(editor: HTMLDivElement) {
   const serialized = htmlToMarkdown(editor.innerHTML).trim();
   if (serialized) return serialized;
-  const plainText = editor.innerText || editor.textContent || "";
-  return plainText.replace(/\u00a0/g, " ").trim();
+  const visibleText = (editor.innerText || "").replace(/\u00a0/g, " ").trim();
+  if (visibleText) return visibleText;
+  return (editor.textContent || "").replace(/\u00a0/g, " ").trim();
 }
 
 type Meridiem = "AM" | "PM";
@@ -819,6 +820,7 @@ export default function PictureDiary({
                         <div ref={editorRef} className="free-note-input markdown-editor-grid picture-diary-rich-editor"
                           role="textbox" aria-label="오늘의 일기 내용" aria-multiline="true" contentEditable suppressContentEditableWarning
                           onInput={event => updateJournalContent(event.currentTarget)}
+                          onCompositionEnd={event => updateJournalContent(event.currentTarget)}
                           onPaste={event => {
                             event.preventDefault();
                             const pasted = event.clipboardData.getData("text/plain");
