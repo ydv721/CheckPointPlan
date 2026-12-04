@@ -14161,3 +14161,17 @@ textarea::placeholder,
     border-radius: 8px !important;
   }
 }
+
+
+/* Both index tabs: square on the book side, rounded on the outer right side. */
+.workspace-canvas .planner-index-tabs > .planner-index-tab:first-child,
+.workspace-canvas .planner-index-tabs > .planner-index-tab:last-child {
+  border-radius: 0 9px 9px 0 !important;
+}
+
+@media (max-width: 780px) {
+  .workspace-canvas .planner-index-tabs > .planner-index-tab:first-child,
+  .workspace-canvas .planner-index-tabs > .planner-index-tab:last-child {
+    border-radius: 0 8px 8px 0 !important;
+  }
+}
