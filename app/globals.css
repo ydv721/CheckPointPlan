@@ -4806,6 +4806,7 @@ body:has(.sketch-workspace) .app-sidebar-panel::-webkit-scrollbar-thumb:hover {
   ) !important;
   background-position: 0 14px !important;
   background-size: 100% 24px !important;
+  background-attachment: local !important;
 }
 
 
