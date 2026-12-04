@@ -14145,3 +14145,19 @@ textarea::placeholder,
     border-radius: 0 8px 8px 0 !important;
   }
 }
+
+
+/* Round all four corners of the separate MONTH / DAY index tabs. */
+.workspace-canvas .planner-index-tabs > .planner-index-tab,
+.workspace-canvas .planner-index-tabs > .planner-index-tab:first-child,
+.workspace-canvas .planner-index-tabs > .planner-index-tab:last-child {
+  border-radius: 9px !important;
+}
+
+@media (max-width: 780px) {
+  .workspace-canvas .planner-index-tabs > .planner-index-tab,
+  .workspace-canvas .planner-index-tabs > .planner-index-tab:first-child,
+  .workspace-canvas .planner-index-tabs > .planner-index-tab:last-child {
+    border-radius: 8px !important;
+  }
+}
