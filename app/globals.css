@@ -14007,3 +14007,29 @@ textarea::placeholder,
     transition: none !important;
   }
 }
+
+
+/* Join the MONTH / DAY index tabs into one continuous bookmark. */
+.planner-index-tabs {
+  gap: 0 !important;
+}
+
+.planner-index-tabs > .planner-index-tab:first-child {
+  border-radius: 0 9px 0 0 !important;
+  border-bottom: 0 !important;
+}
+
+.planner-index-tabs > .planner-index-tab:last-child {
+  border-radius: 0 0 9px 0 !important;
+  border-top: 1px solid var(--line) !important;
+}
+
+@media (max-width: 780px) {
+  .planner-index-tabs > .planner-index-tab:first-child {
+    border-radius: 0 8px 0 0 !important;
+  }
+
+  .planner-index-tabs > .planner-index-tab:last-child {
+    border-radius: 0 0 8px 0 !important;
+  }
+}
