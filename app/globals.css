@@ -14175,3 +14175,19 @@ textarea::placeholder,
     border-radius: 0 8px 8px 0 !important;
   }
 }
+
+
+/* Bridge the 4px offset between the selected index tab and the diary page edge. */
+.workspace-canvas .planner-index-tabs > .planner-index-tab[aria-selected="true"]::before {
+  content: "" !important;
+  position: absolute !important;
+  top: -1px !important;
+  bottom: -1px !important;
+  left: -4px !important;
+  width: 4px !important;
+  background: var(--accent) !important;
+  border-top: 1px solid var(--ink) !important;
+  border-bottom: 1px solid var(--ink) !important;
+  box-sizing: border-box !important;
+  pointer-events: none !important;
+}
