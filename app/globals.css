@@ -13547,11 +13547,14 @@ body {
 }
 
 /* Keep inactive navigation and secondary actions legible. */
-.nav-links button:not(.nav-active),
-.erase-btn:not(.selected),
-.notebook-book-folder,
-.app-sidebar-folder-add {
+.nav-links button:not(.nav-active) {
   opacity: .84 !important;
+}
+.erase-btn:not(.selected) {
+  opacity: .84;
+}
+.app-sidebar-folder-add:not(:hover):not(.is-active) {
+  opacity: .84;
 }
 
 /* Input hints are intentionally softer than entered text, but must not disappear. */
@@ -13602,7 +13605,7 @@ textarea::placeholder,
 .todo-text.checked {
   opacity: .62;
 }
-.markdown-toolbar-button {
+.markdown-toolbar-button:not(:disabled) {
   opacity: .9;
 }
 .diary-field-label {
