@@ -43,6 +43,36 @@ function navigationStorageKey(userId:string) {
   return NAVIGATION_STORAGE_PREFIX+userId;
 }
 
+function plannerEntrySnapshotKey(notebookId:string,date:string) {
+  return `${notebookId}:${date}`;
+}
+
+function plannerFreeNoteDraftKey(userId:string,notebookId:string,date:string) {
+  return `checkpoint-planner-free-note-v1:${userId}:${notebookId}:${date}`;
+}
+
+function readPlannerFreeNoteDraft(key:string):{value:string;updatedAt:number}|null {
+  try {
+    const raw=window.localStorage.getItem(key);
+    if(!raw)return null;
+    const parsed:unknown=JSON.parse(raw);
+    if(!parsed||typeof parsed!=="object")return null;
+    const draft=parsed as {value?:unknown;updatedAt?:unknown};
+    if(typeof draft.value!=="string"||typeof draft.updatedAt!=="number"||!Number.isFinite(draft.updatedAt))return null;
+    return {value:draft.value,updatedAt:draft.updatedAt};
+  } catch {
+    return null;
+  }
+}
+
+function writePlannerFreeNoteDraft(key:string,value:string) {
+  try {
+    window.localStorage.setItem(key,JSON.stringify({value,updatedAt:Date.now()}));
+  } catch {
+    // Keep editing available if local storage is unavailable or full.
+  }
+}
+
 function isValidDateKey(value:unknown):value is string {
   if(typeof value!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
   const [year,month,day]=value.split("-").map(Number);
@@ -174,10 +204,11 @@ export default function Planner() {
   const [settingsHydrated,setSettingsHydrated]=useState(false);
   const [status,setStatus]=useState("5분마다 자동 저장됩니다.");
   const [alert,setAlert]=useState("");
-  const lastSaved=useRef("");
+  const savedSnapshots=useRef<Record<string,string>>({});
+  const saveQueueRef=useRef<Promise<boolean>>(Promise.resolve(true));
   const entryRef=useRef(entry);
+  const activeNotebookIdRef=useRef(activeNotebookId);
   const lastSettings=useRef("");
-  const saveVersion=useRef(0);
   const client=useMemo(()=>supabase(),[]);
   const palette=theme==="custom"?{...themes.custom,accent:sanitizeHex(customColor),cover:sanitizeHex(customColor),soft:setOpacity(customColor,.13),line:setOpacity(customColor,.19)}:themes[theme];
   const vars={"--bg":palette.bg,"--paper":palette.paper,"--ink":palette.ink,"--accent":palette.accent,"--soft":palette.soft,"--line":palette.line,"--cover":palette.cover,"--cover-ink":palette.coverInk} as CSSProperties;
@@ -580,12 +611,12 @@ export default function Planner() {
 
   useEffect(()=>{
     if(!client||!user||!activeNotebookId){setHydrated(false);return;}
-    let active=true;setLoading(true);setHydrated(false);setAlert("");saveVersion.current++;
-    void client.from("planner_entries").select("entry_date,color_labels,dday,header_label,header_value,focus,keypoint,todos,memo,timetable")
+    let active=true;setLoading(true);setHydrated(false);setAlert("");
+    void client.from("planner_entries").select("entry_date,color_labels,dday,header_label,header_value,focus,keypoint,todos,memo,timetable,updated_at")
       .eq("user_id",user.id).eq("notebook_id",activeNotebookId).eq("entry_date",date).maybeSingle().then(({data,error})=>{
         if(!active)return;
         if(error)setAlert(`기록을 불러오지 못했습니다: ${error.message}`);
-        const next:Entry=data?{
+        const serverEntry:Entry=data?{
           date,
           colorLabels:Array.isArray(data.color_labels)?Array.from({length:PENS.length},(_,index)=>typeof data.color_labels[index]==="string"?data.color_labels[index]:""):["","","","",""],
           dday:data.dday||"",headerLabel:data.header_label||"",headerValue:data.header_value||"",focusItems:parseFocusItems(data.focus),freeNote:parseFreeNote(data.keypoint),
@@ -598,36 +629,73 @@ export default function Planner() {
           })(),
           memo:data.memo||"",timetable:data.timetable&&typeof data.timetable==="object"?data.timetable:{}
         }:emptyEntry(date);
-        lastSaved.current=JSON.stringify(next);setEntry(next);setHydrated(true);setLoading(false);setStatus("5분마다 자동 저장됩니다.");
+        const draftKey=plannerFreeNoteDraftKey(user.id,activeNotebookId,date);
+        const draft=readPlannerFreeNoteDraft(draftKey);
+        const serverUpdatedAt=data?.updated_at?Date.parse(data.updated_at):0;
+        const restoreDraft=!!draft&&draft.value!==serverEntry.freeNote&&(
+          draft.updatedAt>serverUpdatedAt||(!serverEntry.freeNote&&!!draft.value)
+        );
+        const next:Entry=restoreDraft?{...serverEntry,freeNote:draft!.value}:serverEntry;
+        if(draft&&!restoreDraft){
+          try { window.localStorage.removeItem(draftKey); } catch {}
+        }
+        const entryKey=plannerEntrySnapshotKey(activeNotebookId,date);
+        savedSnapshots.current[entryKey]=JSON.stringify(serverEntry);
+        entryRef.current=next;
+        setEntry(next);setHydrated(true);setLoading(false);
+        setStatus(restoreDraft?"임시 저장된 프리노트 내용을 복원했습니다. 저장을 확인하고 있습니다.":"5분마다 자동 저장됩니다.");
       });
     return()=>{active=false;};
   },[client,user,activeNotebookId,date]);
 
-  const saveNow=useCallback(async (current:Entry)=>{
-    if(!client||!user||!activeNotebookId||!hydrated)return;
-    const currentJson=JSON.stringify(current);
-    if(currentJson===lastSaved.current)return;
-    const version=++saveVersion.current;
-    const updatedAt=new Date().toISOString();
-    setStatus("자동 저장 중입니다.");
-    const {data:savedRow,error}=await client.from("planner_entries").upsert({
-      user_id:user.id,notebook_id:activeNotebookId,entry_date:current.date,date_label:formatDateLabel(current.date),dday:current.dday,header_label:current.headerLabel,
-      header_value:current.headerValue,focus:JSON.stringify(current.focusItems),keypoint:current.freeNote,
-      todos:current.todos,memo:current.memo,timetable:current.timetable,color_labels:current.colorLabels,updated_at:updatedAt
-    },{onConflict:"notebook_id,entry_date"}).select("keypoint").single();
-    if(version!==saveVersion.current)return;
-    if(error){
-      setStatus("저장하지 못했습니다. 다시 시도해 주세요.");
-      setAlert(`기록 저장에 실패했습니다: ${error.message}`);
-    }else if((savedRow?.keypoint??"")!==current.freeNote){
-      setStatus("프리노트 저장을 확인하지 못했습니다.");
-      setAlert("프리노트 저장 결과가 입력 내용과 다릅니다. 다시 시도해 주세요.");
-    }else{
-      await client.from("notebooks").update({updated_at:updatedAt}).eq("id",activeNotebookId).eq("user_id",user.id);
-      setNotebooks(currentNotebooks=>currentNotebooks.map(notebook=>notebook.id===activeNotebookId?{...notebook,updated_at:updatedAt}:notebook));
-      lastSaved.current=currentJson;
-      setStatus(JSON.stringify(entryRef.current)===currentJson?"자동 저장되었습니다.":"변경 내용은 5분마다 자동 저장됩니다.");
-    }
+  const saveNow=useCallback((current:Entry):Promise<boolean>=>{
+    if(!client||!user||!activeNotebookId||!hydrated)return Promise.resolve(false);
+    const notebookId=activeNotebookId;
+    const userId=user.id;
+    const entryKey=plannerEntrySnapshotKey(notebookId,current.date);
+    const draftKey=plannerFreeNoteDraftKey(userId,notebookId,current.date);
+    const snapshot=JSON.stringify(current);
+    const queuedSave=saveQueueRef.current.catch(()=>false).then(async()=>{
+      if(snapshot===savedSnapshots.current[entryKey]){
+        const draft=readPlannerFreeNoteDraft(draftKey);
+        if(draft?.value===current.freeNote){
+          try { window.localStorage.removeItem(draftKey); } catch {}
+        }
+        return true;
+      }
+      const updatedAt=new Date().toISOString();
+      setStatus("자동 저장 중입니다.");
+      try {
+        const {data:savedRow,error}=await client.from("planner_entries").upsert({
+          user_id:userId,notebook_id:notebookId,entry_date:current.date,date_label:formatDateLabel(current.date),dday:current.dday,header_label:current.headerLabel,
+          header_value:current.headerValue,focus:JSON.stringify(current.focusItems),keypoint:current.freeNote,
+          todos:current.todos,memo:current.memo,timetable:current.timetable,color_labels:current.colorLabels,updated_at:updatedAt
+        },{onConflict:"notebook_id,entry_date"}).select("keypoint").single();
+        if(error)throw error;
+        if((savedRow?.keypoint??"")!==current.freeNote){
+          throw new Error("저장된 프리노트 내용이 입력 내용과 일치하지 않습니다.");
+        }
+        savedSnapshots.current[entryKey]=snapshot;
+        const draft=readPlannerFreeNoteDraft(draftKey);
+        if(draft?.value===current.freeNote){
+          try { window.localStorage.removeItem(draftKey); } catch {}
+        }
+        const {error:notebookError}=await client.from("notebooks").update({updated_at:updatedAt}).eq("id",notebookId).eq("user_id",userId);
+        if(notebookError)throw notebookError;
+        setNotebooks(currentNotebooks=>currentNotebooks.map(notebook=>notebook.id===notebookId?{...notebook,updated_at:updatedAt}:notebook));
+        if(activeNotebookIdRef.current===notebookId&&entryRef.current.date===current.date){
+          setStatus(JSON.stringify(entryRef.current)===snapshot?"자동 저장되었습니다.":"변경 내용은 5분마다 자동 저장됩니다.");
+        }
+        return true;
+      } catch(error) {
+        const message=error instanceof Error?error.message:"알 수 없는 오류";
+        setStatus("저장하지 못했습니다. 다시 시도해 주세요.");
+        setAlert(`기록 저장에 실패했습니다: ${message}`);
+        return false;
+      }
+    });
+    saveQueueRef.current=queuedSave;
+    return queuedSave;
   },[client,user,activeNotebookId,hydrated]);
 
   useEffect(()=>{
@@ -635,18 +703,25 @@ export default function Planner() {
   },[entry]);
 
   useEffect(()=>{
-    if(!hydrated)return;
-    const timer=window.setInterval(()=>{
-      const current=entryRef.current;
-      if(JSON.stringify(current)!==lastSaved.current)void saveNow(current);
-    },5*60*1000);
-    return()=>window.clearInterval(timer);
-  },[hydrated,saveNow]);
+    activeNotebookIdRef.current=activeNotebookId;
+  },[activeNotebookId]);
 
   useEffect(()=>{
-    if(!hydrated||JSON.stringify(entry)===lastSaved.current)return;
-    setStatus("변경 내용은 5분마다 자동 저장됩니다.");
-  },[entry,hydrated]);
+    if(!hydrated||!activeNotebookId)return;
+    const timer=window.setInterval(()=>{
+      const current=entryRef.current;
+      const entryKey=plannerEntrySnapshotKey(activeNotebookId,current.date);
+      if(JSON.stringify(current)!==savedSnapshots.current[entryKey])void saveNow(current);
+    },5*60*1000);
+    return()=>window.clearInterval(timer);
+  },[hydrated,activeNotebookId,saveNow]);
+
+  useEffect(()=>{
+    if(!hydrated||!activeNotebookId)return;
+    const entryKey=plannerEntrySnapshotKey(activeNotebookId,entry.date);
+    if(JSON.stringify(entry)===savedSnapshots.current[entryKey])return;
+    setStatus("변경 내용은 0.9초 후 자동 저장됩니다.");
+  },[entry,hydrated,activeNotebookId]);
 
   useEffect(()=>{
     if(!hydrated||!activeNotebookId)return;
@@ -742,7 +817,7 @@ export default function Planner() {
 
   async function signOut() {
     if(!client)return;
-    if(hydrated)await saveNow(entryRef.current);
+    if(hydrated&&!(await saveNow(entryRef.current)))return;
     if(!await saveSettingsNow())return;
     try { window.sessionStorage.removeItem(navigationStorageKey(user?.id??"")); } catch {}
     await client.auth.signOut();setUser(null);setView("planner");setNotebookTypeChosen(false);setActiveMarkdownNotebookId(null);setNotebookTypeNotice("");
@@ -832,7 +907,7 @@ export default function Planner() {
   }
   async function navigateDate(nextDate:string) {
     if(!/^\d{4}-\d{2}-\d{2}$/.test(nextDate))return;
-    await saveNow(entryRef.current);
+    if(hydrated&&!(await saveNow(entryRef.current)))return;
     setDate(nextDate);
     setMonthCursor(nextDate.slice(0,7));
   }
@@ -842,8 +917,8 @@ export default function Planner() {
     const nextDate=`${next.getFullYear()}-${String(next.getMonth()+1).padStart(2,"0")}-${String(next.getDate()).padStart(2,"0")}`;
     void navigateDate(nextDate);
   }
-  function openMonthDay(dayKey:string) {
-    void saveNow(entryRef.current);
+  async function openMonthDay(dayKey:string) {
+    if(hydrated&&!(await saveNow(entryRef.current)))return;
     setDate(dayKey);
     setMonthCursor(dayKey.slice(0,7));
     setPlannerPage("day");
@@ -886,7 +961,7 @@ export default function Planner() {
   }
 
   async function openNotebookList() {
-    if(hydrated) await saveNow(entryRef.current);
+    if(hydrated&&!(await saveNow(entryRef.current)))return;
     if(!await saveSettingsNow())return;
     setLibraryRefresh(value=>value+1);
     setActiveNotebookId(null);
@@ -1048,7 +1123,7 @@ export default function Planner() {
       setNotebookTypeNotice(NOTEBOOK_LABELS[notebook.notebook_type]+" 편집 화면은 다음 단계에서 연결할게.");
       return;
     }
-    if(activeNotebookId && hydrated) await saveNow(entryRef.current);
+    if(activeNotebookId&&hydrated&&!(await saveNow(entryRef.current)))return;
     if(!await saveSettingsNow())return;
     if(notebook.notebook_type==="free-notes"||notebook.notebook_type==="diary"){
       setNotebookTypeNotice("");
@@ -1429,9 +1504,13 @@ export default function Planner() {
                   aria-label="자유롭게 작성하는 다이어리"
                   value={entry.freeNote}
                   onChange={event=>{
-                    const next={...entry,freeNote:event.currentTarget.value};
+                    const value=event.currentTarget.value;
+                    const next={...entryRef.current,freeNote:value};
                     entryRef.current=next;
                     setEntry(next);
+                    if(user&&activeNotebookId){
+                      writePlannerFreeNoteDraft(plannerFreeNoteDraftKey(user.id,activeNotebookId,next.date),value);
+                    }
                   }}
                   onBlur={()=>{void saveNow(entryRef.current);}}
                 />
