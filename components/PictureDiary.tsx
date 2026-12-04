@@ -109,9 +109,10 @@ function entrySnapshot(entry: DiaryEntry) {
 }
 
 function readJournalContent(editor: HTMLDivElement) {
-  const serialized = htmlToMarkdown(editor.innerHTML);
+  const serialized = htmlToMarkdown(editor.innerHTML).trim();
   if (serialized) return serialized;
-  return editor.innerText.replace(/\u00a0/g, " ").trim();
+  const plainText = editor.innerText || editor.textContent || "";
+  return plainText.replace(/\u00a0/g, " ").trim();
 }
 
 type Meridiem = "AM" | "PM";
@@ -307,6 +308,7 @@ export default function PictureDiary({
   const imageInputRef = useRef<HTMLInputElement>(null);
   const datePickerRef = useRef<HTMLInputElement>(null);
   const entryRef = useRef(entry);
+  const journalContentRef = useRef("");
   const lastSavedRef = useRef("");
   const saveQueueRef = useRef<Promise<boolean>>(Promise.resolve(true));
   const editorRef = useRef<HTMLDivElement>(null);
@@ -354,6 +356,7 @@ export default function PictureDiary({
           created_at: data.created_at,
           updated_at: data.updated_at
         } : emptyEntry(notebookId, userId, date);
+        journalContentRef.current = next.journal_content;
         lastSavedRef.current = entrySnapshot(next);
         entryRef.current = next;
         setEntry(next);
@@ -370,6 +373,7 @@ export default function PictureDiary({
         const message = loadError instanceof Error ? loadError.message : "알 수 없는 오류";
         setError("그림일기를 불러오지 못했습니다: " + message);
         const fallback = emptyEntry(notebookId, userId, date);
+        journalContentRef.current = "";
         entryRef.current = fallback;
         setEntry(fallback);
         lastSavedRef.current = entrySnapshot(fallback);
@@ -388,6 +392,7 @@ export default function PictureDiary({
     if (editor.dataset.entryDate !== date) {
       editor.innerHTML = markdownToHtml(entry.journal_content);
       editor.dataset.entryDate = date;
+      journalContentRef.current = entry.journal_content;
     }
   }, [date, entry.journal_content, loading]);
 
@@ -397,7 +402,7 @@ export default function PictureDiary({
     const run = async () => {
       const updatedAt = new Date().toISOString();
       try {
-        const { error: saveError } = await client.from("picture_diary_entries").upsert({
+        const { data: savedRow, error: saveError } = await client.from("picture_diary_entries").upsert({
           notebook_id: notebookId,
           user_id: userId,
           entry_date: current.date,
@@ -411,8 +416,13 @@ export default function PictureDiary({
           memo: current.memo,
           reflection: current.reflection,
           updated_at: updatedAt
-        }, { onConflict: "notebook_id,entry_date" });
+        }, { onConflict: "notebook_id,entry_date" })
+          .select("journal_content")
+          .single();
         if (saveError) throw saveError;
+        if ((savedRow?.journal_content ?? "") !== current.journal_content) {
+          throw new Error("저장된 일기 본문이 입력 내용과 일치하지 않습니다.");
+        }
         lastSavedRef.current = snapshot;
         setError("");
         await client.from("notebooks").update({ updated_at: updatedAt }).eq("id", notebookId).eq("user_id", userId);
@@ -441,14 +451,14 @@ export default function PictureDiary({
 
     const current = entryRef.current;
     const editor = editorRef.current;
-    const latest = editor && editor.dataset.entryDate === date
-      ? { ...current, journal_content: readJournalContent(editor) }
-      : current;
+    const journalContent = editor && editor.dataset.entryDate === date
+      ? readJournalContent(editor)
+      : journalContentRef.current;
+    const latest = { ...current, journal_content: journalContent };
 
-    if (latest !== current && latest.journal_content !== current.journal_content) {
-      entryRef.current = latest;
-      setEntry(latest);
-    }
+    journalContentRef.current = journalContent;
+    entryRef.current = latest;
+    if (latest.journal_content !== current.journal_content) setEntry(latest);
 
     return await persistEntry(latest);
   }, [date, loading, persistEntry]);
@@ -466,6 +476,9 @@ export default function PictureDiary({
 
   function updateEntry(patch: Partial<DiaryEntry>) {
     const next = { ...entryRef.current, ...patch };
+    if (typeof patch.journal_content === "string") {
+      journalContentRef.current = patch.journal_content;
+    }
     entryRef.current = next;
     setEntry(next);
   }
@@ -557,9 +570,9 @@ export default function PictureDiary({
     event.currentTarget.style.cursor = "grab";
   }
 
-  function updateJournalContent() {
-    const editor = editorRef.current;
-    if (editor) updateEntry({ journal_content: readJournalContent(editor) });
+  function updateJournalContent(editor = editorRef.current) {
+    if (!editor) return;
+    updateEntry({ journal_content: readJournalContent(editor) });
   }
 
   async function replaceDrawing(file: File, drawingState: SketchDocument | null) {
@@ -805,7 +818,7 @@ export default function PictureDiary({
                       <>
                         <div ref={editorRef} className="free-note-input markdown-editor-grid picture-diary-rich-editor"
                           role="textbox" aria-label="오늘의 일기 내용" aria-multiline="true" contentEditable suppressContentEditableWarning
-                          onInput={updateJournalContent}
+                          onInput={event => updateJournalContent(event.currentTarget)}
                           onPaste={event => {
                             event.preventDefault();
                             const pasted = event.clipboardData.getData("text/plain");
@@ -813,7 +826,7 @@ export default function PictureDiary({
                             if (!pasted) return;
                             if (target.closest(".markdown-code-block")) document.execCommand("insertText", false, pasted);
                             else document.execCommand("insertHTML", false, markdownToHtml(pasted));
-                            updateJournalContent();
+                            updateJournalContent(event.currentTarget);
                           }}
                           onDrop={event => {
                             event.preventDefault();
@@ -822,7 +835,7 @@ export default function PictureDiary({
                             if (!dropped) return;
                             if (target.closest(".markdown-code-block")) document.execCommand("insertText", false, dropped);
                             else document.execCommand("insertHTML", false, markdownToHtml(dropped));
-                            updateJournalContent();
+                            updateJournalContent(event.currentTarget);
                           }}
                           onChange={event => {
                             const target = event.target as HTMLElement;
@@ -830,14 +843,14 @@ export default function PictureDiary({
                             const block = target.closest<HTMLElement>(".markdown-code-block");
                             if (!block) return;
                             block.dataset.language = target.value;
-                            updateJournalContent();
+                            updateJournalContent(editorRef.current);
                           }}
                           onBlur={event => {
                             const editor = editorRef.current;
                             const nextTarget = event.relatedTarget as Node | null;
                             if (!editor || (nextTarget && editor.contains(nextTarget))) return;
                             highlightCodeBlocks(editor);
-                            updateJournalContent();
+                            updateJournalContent(editor);
                           }}
                         />
                       </>
