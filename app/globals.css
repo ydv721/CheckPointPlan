@@ -13622,3 +13622,18 @@ textarea::placeholder,
 .app-sidebar-folder-inline-form input::placeholder {
   opacity: .62 !important;
 }
+
+
+/* Additional secondary labels across account, cover, and sidebar screens. */
+.sidebar-email-label,
+.cover-text-weight-row > span,
+.cover-pattern-thickness-row > span,
+.cover-emoji-empty,
+.auth-page .auth-card .sub,
+.auth-page .auth-switch,
+.auth-page .auth-footnote {
+  opacity: .86 !important;
+}
+.app-sidebar-folder-inline-form button:not(:disabled) {
+  opacity: .9;
+}
