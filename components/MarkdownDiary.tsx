@@ -2021,7 +2021,7 @@ export default function MarkdownDiary({
   }
 
   return (
-    <div className="app-shell planner-view" style={themeStyle}>
+    <div className="app-shell planner-view" data-theme={theme} style={themeStyle}>
       <SiteHeader
         diaryTitle={notebookTitle}
         onBrandClick={() => { void leaveDiary(onBack); }}
